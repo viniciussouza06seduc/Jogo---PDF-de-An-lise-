@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎲 Tabuleiro 3D — Aventura das Baterias</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(ellipse at center, #0d1b2a 0%, #050d14 100%);
+      font-family: 'Exo 2', sans-serif;
+      overflow-x: hidden;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh;
+    }
+    /* Stars */
+    .stars-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle var(--d) ease-in-out infinite alternate; }
+    @keyframes twinkle { from{opacity:0.06;} to{opacity:0.9;} }
+
+    /* Loading */
+    #loadScreen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(ellipse at center, #0d1b2a, #020810);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.8s ease;
+    }
+    #loadScreen h1 {
+      font-family: 'Orbitron', sans-serif; font-size: 2.6rem; font-weight: 900;
+      background: linear-gradient(135deg, #f0c040, #ff6b35, #e040fb);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 6px; animation: logoPulse 2s infinite;
+    }
+    #loadScreen .sub { color: #7ecfff; font-size: 0.9rem; letter-spacing: 3px; margin-bottom: 30px; }
+    @keyframes logoPulse { 0%,100%{filter:brightness(1);} 50%{filter:brightness(1.5) drop-shadow(0 0 18px #f0c040);} }
+    .loader-bar { width: 280px; height: 5px; background: rgba(255,255,255,0.08); border-radius: 10px; overflow: hidden; }
+    .loader-fill { height: 100%; width: 0%; background: linear-gradient(90deg,#f0c040,#ff6b35); border-radius:10px; animation: loadAnim 2s ease forwards; }
+    @keyframes loadAnim { to { width: 100%; } }
+
+    /* Registro do estudante */
+    #registroOverlay {
+      position: fixed; inset: 0; z-index: 9000;
+      background: rgba(2,6,16,0.92);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.4s ease;
+      backdrop-filter: blur(10px);
+    }
+    #registroOverlay.show { opacity: 1; pointer-events: all; }
+    .registro-card {
+      background: linear-gradient(145deg, #091c38, #05101e);
+      border: 2px solid rgba(240,192,64,0.45);
+      border-radius: 22px; padding: 36px 40px;
+      max-width: 440px; width: 92%;
+      box-shadow: 0 0 60px rgba(240,192,64,0.18);
+      animation: cardIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .registro-card h2 {
+      font-family: 'Orbitron', sans-serif; font-size: 1.25rem; font-weight: 900;
+      background: linear-gradient(135deg,#f0c040,#ff6b35);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 8px; text-align: center;
+    }
+    .registro-sub { color: #7ecfff; font-size: 0.85rem; text-align: center; margin-bottom: 22px; line-height: 1.5; }
+    .registro-field { margin-bottom: 16px; }
+    .registro-field label {
+      display: block; font-size: 0.72rem; color: #7ecfff; letter-spacing: 1.5px;
+      text-transform: uppercase; margin-bottom: 6px; font-weight: 600;
+    }
+    .registro-field input {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      border: 1.5px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05); color: #e8f4ff;
+      font-family: 'Exo 2', sans-serif; font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+    .registro-field input:focus { outline: none; border-color: rgba(240,192,64,0.6); }
+    .btn-iniciar {
+      width: 100%; font-family: 'Orbitron', sans-serif; font-size: 0.9rem; font-weight: 700;
+      padding: 14px; border: none; border-radius: 30px; cursor: pointer;
+      background: linear-gradient(135deg,#f0c040,#ff6b35); color: #0d1b2a;
+      letter-spacing: 2px; margin-top: 8px; transition: all 0.25s;
+      box-shadow: 0 0 20px rgba(240,192,64,0.35);
+    }
+    .btn-iniciar:hover { transform: scale(1.03); box-shadow: 0 0 32px rgba(240,192,64,0.6); }
+    .registro-aviso { font-size: 0.7rem; color: rgba(160,190,220,0.5); text-align: center; margin-top: 14px; }
+
+    /* Wrapper */
+    #gameWrapper { position: relative; z-index: 10; width: max(320px, min(980px, 100vw, calc((100vh - 130px) * 1.88))); }
+
+    /* Header */
+    #gameHeader {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 20px;
+      background: linear-gradient(135deg, rgba(12,22,44,0.97), rgba(6,12,28,0.97));
+      border-bottom: 2px solid rgba(240,192,64,0.35);
+      border-radius: 16px 16px 0 0;
+    }
+    .logo { font-family:'Orbitron',sans-serif; font-size:1.3rem; font-weight:900;
+      background:linear-gradient(135deg,#f0c040,#ff8c00); -webkit-background-clip:text; -webkit-text-fill-color:transparent; letter-spacing:2px; }
+    .header-stats { display:flex; gap:12px; }
+    .stat-badge {
+      display:flex; align-items:center; gap:6px;
+      padding:5px 14px; border-radius:20px; font-size:0.82rem; font-weight:700; letter-spacing:1px;
+    }
+    .stat-badge.acertos { background:rgba(46,213,115,0.12); border:1px solid rgba(46,213,115,0.45); color:#2ed573; }
+    .stat-badge.erros   { background:rgba(255,71,87,0.12);  border:1px solid rgba(255,71,87,0.45);  color:#ff4757; }
+    .stat-badge.casa    { background:rgba(240,192,64,0.12); border:1px solid rgba(240,192,64,0.45); color:#f0c040; }
+
+    /* Canvas */
+    #canvasContainer {
+      background:radial-gradient(ellipse at 50% 30%,#0f2540 0%,#060e1c 100%);
+      border-left:2px solid rgba(240,192,64,0.18); border-right:2px solid rgba(240,192,64,0.18);
+    }
+    #canvasContainer canvas { display:block; width:100% !important; height:auto !important; }
+
+    /* Progress */
+    #progressBar { height: 3px; background: rgba(255,255,255,0.06); overflow:hidden; }
+    #progressFill { height:100%; width:0%; background:linear-gradient(90deg,#f0c040,#ff6b35); transition:width 0.5s ease; }
+
+    /* Footer */
+    #gameFooter {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:10px 20px;
+      background:linear-gradient(135deg,rgba(12,22,44,0.97),rgba(6,12,28,0.97));
+      border-top:2px solid rgba(240,192,64,0.35); border-radius:0 0 16px 16px;
+    }
+    .btn-roll {
+      font-family:'Orbitron',sans-serif; font-size:0.9rem; font-weight:700;
+      padding:10px 26px; border:none; border-radius:30px; cursor:pointer;
+      background:linear-gradient(135deg,#f0c040,#ff6b35); color:#0d1b2a; letter-spacing:2px;
+      box-shadow:0 0 20px rgba(240,192,64,0.45); transition:all 0.25s; text-transform:uppercase;
+    }
+    .btn-roll:hover:not(:disabled) { transform:scale(1.07); box-shadow:0 0 36px rgba(240,192,64,0.8); }
+    .btn-roll:disabled { opacity:0.3; cursor:not-allowed; transform:none; }
+    .btn-reset {
+      font-family:'Exo 2',sans-serif; font-size:0.78rem; font-weight:600;
+      padding:8px 16px; border:1px solid rgba(255,71,87,0.45); border-radius:20px; cursor:pointer;
+      background:rgba(255,71,87,0.1); color:#ff4757; letter-spacing:1px; transition:all 0.2s;
+    }
+    .btn-reset:hover { background:rgba(255,71,87,0.22); border-color:#ff4757; }
+    #diceResult { font-family:'Orbitron',sans-serif; font-size:1rem; color:#f0c040;
+      letter-spacing:2px; text-shadow:0 0 10px rgba(240,192,64,0.6); min-width:200px; text-align:center; }
+
+    /* ─── MODAL QUIZ ─── */
+    #quizOverlay {
+      position: fixed; inset: 0; z-index: 8000;
+      background: rgba(2,6,16,0.90);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+      backdrop-filter: blur(8px);
+    }
+    #quizOverlay.show { opacity: 1; pointer-events: all; }
+
+    .quiz-card {
+      background: linear-gradient(145deg, #091c38, #05101e);
+      border: 2px solid rgba(240,192,64,0.5);
+      border-radius: 22px; padding: 32px 38px;
+      max-width: 640px; width: 94%;
+      box-shadow: 0 0 70px rgba(240,192,64,0.22), 0 0 130px rgba(0,80,180,0.18);
+      animation: cardIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes cardIn { from{transform:scale(0.6) translateY(40px);opacity:0;} to{transform:scale(1) translateY(0);opacity:1;} }
+
+    .quiz-header {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .quiz-num {
+      background: linear-gradient(135deg,#f0c040,#ff6b35); color:#0d1b2a;
+      font-family:'Orbitron',sans-serif; font-size:0.72rem; font-weight:900;
+      padding: 5px 13px; border-radius: 20px; letter-spacing:1px; white-space:nowrap;
+    }
+    .quiz-dice-badge {
+      background: rgba(0,150,255,0.15); border:1px solid rgba(0,150,255,0.4);
+      color:#7ecfff; font-family:'Orbitron',sans-serif; font-size:0.7rem;
+      padding: 5px 11px; border-radius: 20px; letter-spacing:1px;
+    }
+    .quiz-type-badge {
+      padding: 4px 11px; border-radius: 20px; font-size:0.68rem; font-weight:700; letter-spacing:1px;
+    }
+    .quiz-type-badge.mc  { background:rgba(160,80,255,0.18); border:1px solid rgba(160,80,255,0.45); color:#c080ff; }
+    .quiz-type-badge.vf  { background:rgba(0,200,180,0.15); border:1px solid rgba(0,200,180,0.4); color:#00c8b4; }
+    .quiz-topic { font-size: 0.68rem; color: #4a90d9; letter-spacing: 2px; text-transform: uppercase; margin-left: auto; }
+
+    .quiz-question {
+      font-size: 1.02rem; font-weight: 600; color: #e8f4ff;
+      line-height: 1.65; margin-bottom: 22px;
+      border-left: 3px solid #f0c040; padding-left: 14px;
+    }
+
+    /* Múltipla escolha */
+    .quiz-options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 18px; }
+    .quiz-option {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 10px; padding: 11px 16px; cursor: pointer;
+      transition: all 0.2s ease; color: #c8dcf0; font-size: 0.91rem;
+    }
+    .quiz-option:hover:not(.disabled) { background:rgba(0,150,255,0.12); border-color:rgba(0,150,255,0.5); color:#fff; transform:translateX(4px); }
+    .quiz-option .opt-letter {
+      width:28px; height:28px; border-radius:50%;
+      background:rgba(240,192,64,0.14); border:1px solid rgba(240,192,64,0.4);
+      color:#f0c040; font-family:'Orbitron',sans-serif; font-size:0.72rem; font-weight:700;
+      display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.2s;
+    }
+    .quiz-option.selected { background:rgba(240,192,64,0.18)!important; border-color:rgba(240,192,64,0.7)!important; color:#f0c040!important; }
+    .quiz-option.selected .opt-letter { background:#f0c040; border-color:#f0c040; color:#0d1b2a; }
+    .quiz-option.correct  { background:rgba(46,213,115,0.18)!important; border-color:#2ed573!important; color:#2ed573!important; transform:none!important; }
+    .quiz-option.correct .opt-letter  { background:#2ed573; border-color:#2ed573; color:#fff; }
+    .quiz-option.wrong    { background:rgba(255,71,87,0.18)!important; border-color:#ff4757!important; color:#ff4757!important; transform:none!important; }
+    .quiz-option.wrong .opt-letter    { background:#ff4757; border-color:#ff4757; color:#fff; }
+    .quiz-option.reveal   { background:rgba(46,213,115,0.12)!important; border-color:rgba(46,213,115,0.6)!important; color:#2ed573!important; }
+    .quiz-option.reveal .opt-letter   { background:rgba(46,213,115,0.3); border-color:#2ed573; color:#2ed573; }
+    .quiz-option.disabled { pointer-events:none; }
+    .quiz-option.disabled:not(.correct):not(.wrong):not(.reveal) { opacity:0.32; }
+
+    /* Verdadeiro / Falso */
+    .vf-buttons { display:flex; gap:16px; margin-bottom:18px; }
+    .vf-btn {
+      flex:1; padding:18px 10px; border:2px solid transparent;
+      border-radius:14px; cursor:pointer; font-family:'Orbitron',sans-serif;
+      font-size:1rem; font-weight:700; letter-spacing:2px; transition:all 0.22s;
+      display:flex; flex-direction:column; align-items:center; gap:6px;
+    }
+    .vf-btn .vf-icon { font-size:1.8rem; }
+    .vf-btn.verd { background:rgba(46,213,115,0.1); border-color:rgba(46,213,115,0.35); color:#2ed573; }
+    .vf-btn.verd:hover:not(.disabled) { background:rgba(46,213,115,0.25); border-color:#2ed573; transform:translateY(-3px); box-shadow:0 6px 24px rgba(46,213,115,0.3); }
+    .vf-btn.fals { background:rgba(255,71,87,0.1); border-color:rgba(255,71,87,0.35); color:#ff4757; }
+    .vf-btn.fals:hover:not(.disabled) { background:rgba(255,71,87,0.25); border-color:#ff4757; transform:translateY(-3px); box-shadow:0 6px 24px rgba(255,71,87,0.3); }
+    .vf-btn.vf-selected-v { background:rgba(46,213,115,0.28)!important; border-color:#2ed573!important; box-shadow:0 0 20px rgba(46,213,115,0.4); transform:none; }
+    .vf-btn.vf-selected-f { background:rgba(255,71,87,0.28)!important; border-color:#ff4757!important; box-shadow:0 0 20px rgba(255,71,87,0.4); transform:none; }
+    .vf-btn.vf-correct { background:rgba(46,213,115,0.35)!important; border-color:#2ed573!important; transform:none!important; box-shadow:0 0 28px rgba(46,213,115,0.5); }
+    .vf-btn.vf-wrong   { background:rgba(255,71,87,0.35)!important;   border-color:#ff4757!important; transform:none!important; box-shadow:0 0 28px rgba(255,71,87,0.5); }
+    .vf-btn.vf-reveal  { background:rgba(46,213,115,0.2)!important; border-color:rgba(46,213,115,0.7)!important; border-style:dashed!important; }
+    .vf-btn.disabled { pointer-events:none; }
+    .vf-btn.disabled:not(.vf-correct):not(.vf-wrong):not(.vf-reveal) { opacity:0.3; }
+
+    /* Feedback */
+    #feedbackBar {
+      border-radius: 10px; padding: 13px 16px;
+      font-size: 0.9rem; font-weight: 600;
+      display: none; align-items: center; gap: 10px; margin-bottom: 14px;
+      animation: fbIn 0.35s cubic-bezier(0.34,1.4,0.64,1);
+    }
+    @keyframes fbIn { from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+    #feedbackBar.show { display: flex; }
+    #feedbackBar.success { background:rgba(46,213,115,0.18); border:1px solid rgba(46,213,115,0.55); color:#2ed573; box-shadow:0 0 18px rgba(46,213,115,0.15); }
+    #feedbackBar.error   { background:rgba(255,71,87,0.18);  border:1px solid rgba(255,71,87,0.55);  color:#ff4757; box-shadow:0 0 18px rgba(255,71,87,0.12); }
+    #feedbackBar .fb-icon { font-size:1.3rem; flex-shrink:0; }
+
+    /* Campo de resposta aberta */
+    .aberta-wrap { margin-bottom: 14px; }
+    .aberta-label {
+      font-size: 0.72rem; color: #7ecfff; letter-spacing: 1.5px;
+      text-transform: uppercase; margin-bottom: 8px; font-weight: 600;
+    }
+    #inputRespostaAberta {
+      width: 100%; padding: 14px 16px; border-radius: 12px;
+      border: 1.5px solid rgba(240,192,64,0.4);
+      background: rgba(255,255,255,0.06); color: #e8f4ff;
+      font-family: 'Exo 2', sans-serif; font-size: 1rem;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    #inputRespostaAberta:focus {
+      border-color: rgba(240,192,64,0.85);
+      box-shadow: 0 0 0 3px rgba(240,192,64,0.15);
+    }
+    #inputRespostaAberta:disabled { opacity: 0.65; }
+
+    .btn-confirm {
+      width:100%; font-family:'Orbitron',sans-serif; font-size:0.86rem; font-weight:700;
+      padding:12px; border:none; border-radius:30px; cursor:pointer;
+      background:linear-gradient(135deg,#f0c040,#ff6b35); color:#0d1b2a; letter-spacing:2px;
+      box-shadow:0 0 18px rgba(240,192,64,0.35); transition:all 0.25s; text-transform:uppercase;
+    }
+    .btn-confirm:hover:not(:disabled) { transform:scale(1.03); box-shadow:0 0 34px rgba(240,192,64,0.7); }
+    .btn-confirm:disabled { opacity:0.28; cursor:not-allowed; }
+    #btnContinue { display:none; }
+
+    /* Toast */
+    #toast {
+      position:fixed; top:28px; left:50%; transform:translateX(-50%) translateY(-70px);
+      background:linear-gradient(135deg,rgba(12,22,44,0.98),rgba(6,12,28,0.98));
+      border:1px solid rgba(240,192,64,0.55); color:#f0c040;
+      font-family:'Orbitron',sans-serif; padding:11px 26px; border-radius:50px; font-size:0.83rem;
+      box-shadow:0 0 26px rgba(240,192,64,0.35);
+      transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s;
+      opacity:0; z-index:9999; pointer-events:none; white-space:nowrap;
+    }
+    #toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+    /* Win */
+    #winOverlay {
+      position:fixed; inset:0; z-index:9998; background:rgba(0,0,0,0.87);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      opacity:0; pointer-events:none; transition:opacity 0.6s ease; backdrop-filter:blur(8px);
+    }
+    #winOverlay.show { opacity:1; pointer-events:all; }
+    .win-card {
+      background:linear-gradient(135deg,#0f2540,#050d14); border:2px solid #f0c040;
+      border-radius:24px; padding:44px 60px; text-align:center;
+      box-shadow:0 0 60px rgba(240,192,64,0.5),0 0 120px rgba(240,192,64,0.15);
+      animation:winPop 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes winPop { from{transform:scale(0.5) rotate(-4deg);} to{transform:scale(1) rotate(0);} }
+    .win-card h2 { font-family:'Orbitron',sans-serif; font-size:2.3rem;
+      background:linear-gradient(135deg,#f0c040,#ff6b35); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:8px; }
+    .win-card p { color:#7ecfff; font-size:1rem; margin-bottom:26px; }
+    .win-stats { display:flex; gap:24px; justify-content:center; margin-bottom:26px; }
+    .win-stat { background:rgba(255,255,255,0.05); border-radius:12px; padding:14px 22px; }
+    .win-stat .num { font-family:'Orbitron',sans-serif; font-size:2rem; font-weight:900; }
+    .win-stat .lbl { font-size:0.68rem; color:#7ecfff; text-transform:uppercase; letter-spacing:2px; margin-top:4px; }
+    .btn-play-again {
+      font-family:'Orbitron',sans-serif; font-size:0.93rem; font-weight:700;
+      padding:12px 36px; border:none; border-radius:30px; cursor:pointer;
+      background:linear-gradient(135deg,#f0c040,#ff6b35); color:#0d1b2a;
+      box-shadow:0 0 22px rgba(240,192,64,0.5); transition:all 0.25s;
+    }
+    .btn-play-again:hover { transform:scale(1.07); box-shadow:0 0 40px rgba(240,192,64,0.8); }
+
+    /* ─── BOTÃO VER RESULTADOS ─── */
+    #btnVerResultados {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 7000;
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border: 1px solid rgba(126,207,255,0.35);
+      border-radius: 20px;
+      cursor: pointer;
+      background: rgba(6,18,38,0.88);
+      color: rgba(126,207,255,0.80);
+      letter-spacing: 1px;
+      transition: all 0.22s ease;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+    }
+    #btnVerResultados:hover {
+      background: rgba(0,100,200,0.22);
+      border-color: rgba(126,207,255,0.7);
+      color: #7ecfff;
+      box-shadow: 0 0 16px rgba(126,207,255,0.25);
+    }
+
+    /* ─── MODAL RESULTADOS ─── */
+    #resultadosOverlay {
+      position: fixed; inset: 0; z-index: 8500;
+      background: rgba(2,6,16,0.88);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+    #resultadosOverlay.show { opacity: 1; pointer-events: all; }
+
+    .resultados-card {
+      background: linear-gradient(145deg, #081830, #04101e);
+      border: 2px solid rgba(126,207,255,0.35);
+      border-radius: 22px;
+      padding: 30px 34px 26px;
+      max-width: 580px;
+      width: 94%;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 60px rgba(0,120,255,0.18), 0 0 110px rgba(0,40,120,0.14);
+      animation: cardIn 0.38s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .resultados-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px; flex-shrink: 0;
+    }
+    .resultados-header h2 {
+      font-family: 'Orbitron', sans-serif; font-size: 1.05rem; font-weight: 900;
+      background: linear-gradient(135deg,#7ecfff,#4a90d9);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+    }
+    .btn-fechar-res {
+      background: rgba(255,71,87,0.1); border: 1px solid rgba(255,71,87,0.35);
+      color: #ff4757; border-radius: 50%; width: 30px; height: 30px;
+      cursor: pointer; font-size: 0.9rem; display: flex; align-items: center;
+      justify-content: center; transition: all 0.2s; flex-shrink: 0;
+    }
+    .btn-fechar-res:hover { background: rgba(255,71,87,0.25); border-color: #ff4757; }
+
+    .resultados-scroll {
+      overflow-y: auto; flex: 1;
+      padding-right: 6px; margin-bottom: 18px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(126,207,255,0.3) transparent;
+    }
+    .resultados-scroll::-webkit-scrollbar { width: 5px; }
+    .resultados-scroll::-webkit-scrollbar-thumb { background: rgba(126,207,255,0.25); border-radius: 10px; }
+
+    .res-section { margin-bottom: 18px; }
+    .res-section-title {
+      font-family: 'Orbitron', sans-serif; font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px;
+      padding-bottom: 6px;
+    }
+    .res-section-title.corretas {
+      color: #2ed573;
+      border-bottom: 1px solid rgba(46,213,115,0.25);
+    }
+    .res-section-title.incorretas {
+      color: #ff4757;
+      border-bottom: 1px solid rgba(255,71,87,0.25);
+    }
+
+    .res-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 9px 13px; border-radius: 9px; margin-bottom: 6px;
+      font-size: 0.83rem; line-height: 1.45;
+    }
+    .res-item.correta {
+      background: rgba(46,213,115,0.08);
+      border: 1px solid rgba(46,213,115,0.2);
+      color: #c8f0dc;
+    }
+    .res-item.errada {
+      background: rgba(255,71,87,0.08);
+      border: 1px solid rgba(255,71,87,0.2);
+      color: #f0c8cc;
+    }
+    .res-icon { font-size: 0.9rem; flex-shrink: 0; margin-top: 1px; }
+    .res-item-num {
+      font-family: 'Orbitron', sans-serif; font-size: 0.62rem; font-weight: 700;
+      opacity: 0.6; flex-shrink: 0; margin-top: 3px; min-width: 18px;
+    }
+    .res-empty {
+      color: rgba(160,190,220,0.4); font-size: 0.8rem;
+      text-align: center; padding: 12px 0; font-style: italic;
+    }
+
+    /* Proficiência */
+    .proficiencia-box {
+      flex-shrink: 0;
+      border-radius: 14px; padding: 16px 20px;
+      background: linear-gradient(135deg, rgba(6,18,40,0.9), rgba(4,12,28,0.9));
+      border: 1.5px solid rgba(240,192,64,0.28);
+    }
+    .prof-label {
+      font-size: 0.68rem; color: #7ecfff; letter-spacing: 2px;
+      text-transform: uppercase; margin-bottom: 8px; font-weight: 600;
+    }
+    .prof-bar-wrap {
+      background: rgba(255,255,255,0.07); border-radius: 10px;
+      height: 8px; overflow: hidden; margin-bottom: 10px;
+    }
+    .prof-bar-fill {
+      height: 100%; border-radius: 10px;
+      transition: width 0.8s cubic-bezier(0.34,1.2,0.64,1);
+    }
+    .prof-row {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .prof-nivel {
+      font-family: 'Orbitron', sans-serif; font-size: 0.88rem; font-weight: 900;
+      letter-spacing: 1px;
+    }
+    .prof-pct {
+      font-family: 'Orbitron', sans-serif; font-size: 1.3rem; font-weight: 900;
+      color: #f0c040;
+    }
+    .prof-total {
+      font-size: 0.72rem; color: rgba(160,190,220,0.6); margin-top: 4px;
+    }
+    /* Responsivo / acessibilidade */
+    .quiz-card { max-height: 94vh; overflow-y: auto; }
+    .quiz-option:focus-visible, .vf-btn:focus-visible, .btn-confirm:focus-visible { outline: 2px solid #f0c040; outline-offset: 2px; }
+    #quizCard:focus { outline: none; }
+    @media (max-width: 720px) {
+      #gameHeader { flex-direction: column; gap: 8px; padding: 8px 10px; }
+      .header-stats { flex-wrap: wrap; justify-content: center; gap: 6px; }
+      .stat-badge { padding: 4px 9px; font-size: 0.7rem; }
+      #gameFooter { padding: 8px 10px; gap: 6px; }
+      #diceResult { min-width: 0; font-size: 0.8rem; }
+      .btn-roll { padding: 9px 14px; font-size: 0.78rem; }
+      .quiz-card { padding: 22px 18px; }
+      #toast { max-width: 92vw; white-space: normal; text-align: center; }
+      #btnVerResultados { bottom: 10px; right: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="stars-bg" id="starsBg"></div>
+
+<div id="loadScreen">
+  <h1>⚡ TABULEIRO 3D</h1>
+  <p class="sub">AVENTURA DAS BATERIAS</p>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- TELA DE IDENTIFICAÇÃO DO ESTUDANTE -->
+<div id="registroOverlay">
+  <div class="registro-card">
+    <h2>🎓 Identificação do Estudante</h2>
+    <p class="registro-sub">Preencha os dados para iniciar a partida e gerar o relatório pedagógico.</p>
+    <div class="registro-field">
+      <label for="inputNome">Nome completo</label>
+      <input type="text" id="inputNome" placeholder="Digite seu nome" maxlength="80" autocomplete="name">
+    </div>
+    <div class="registro-field">
+      <label for="inputTurma">Turma</label>
+      <input type="text" id="inputTurma" placeholder="Ex: 3º Ano A / Química" maxlength="40">
+    </div>
+    <button class="btn-iniciar" id="btnIniciarJogo" onclick="iniciarPartida()">🚀 INICIAR JOGO</button>
+    <p class="registro-aviso">Os dados serão usados apenas para o relatório individual desta partida.</p>
+  </div>
+</div>
+
+<div id="winOverlay">
+  <div class="win-card">
+    <h2>🏆 PARABÉNS!</h2>
+    <p>Você dominou o tema de Reciclagem de Baterias<br>e completou o tabuleiro!</p>
+    <div class="win-stats">
+      <div class="win-stat"><div class="num" id="wAcertos" style="color:#2ed573">0</div><div class="lbl">Acertos</div></div>
+      <div class="win-stat"><div class="num" id="wErros"   style="color:#ff4757">0</div><div class="lbl">Erros</div></div>
+      <div class="win-stat"><div class="num" id="wTurnos"  style="color:#f0c040">0</div><div class="lbl">Turnos</div></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px; margin-top:8px;">
+      <button class="btn-play-again" onclick="gerarRelatorioPDF()">📄 GERAR RELATÓRIO INDIVIDUAL EM PDF</button>
+      <button class="btn-play-again" style="background:linear-gradient(135deg,#4a90d9,#2a6bb0); box-shadow:0 0 18px rgba(74,144,217,0.4);" onclick="abrirResultados()">📊 VER RESULTADOS DETALHADOS</button>
+      <button class="btn-play-again" style="background:rgba(255,255,255,0.08); color:#7ecfff; border:1px solid rgba(126,207,255,0.35); box-shadow:none;" onclick="resetGame()">🎮 JOGAR NOVAMENTE</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- MODAL QUIZ -->
+<div id="quizOverlay">
+  <div class="quiz-card" id="quizCard" role="dialog" aria-modal="true" aria-labelledby="qText" tabindex="-1">
+    <div class="quiz-header">
+      <span class="quiz-num" id="qNum">Questão 1</span>
+      <span class="quiz-dice-badge" id="qDice">🎲 Dado: 3</span>
+      <span class="quiz-type-badge" id="qTypeBadge">MÚLTIPLA</span>
+      <span class="quiz-topic">♻️ Baterias de Lítio</span>
+    </div>
+    <div class="quiz-question" id="qText"></div>
+    <div id="qOptionsArea"></div>
+    <div id="feedbackBar" role="status" aria-live="polite">
+      <span class="fb-icon" id="fbIcon">✅</span>
+      <span id="fbText"></span>
+    </div>
+    <button class="btn-confirm" id="btnConfirm" onclick="confirmarResposta()">CONFIRMAR</button>
+    <button class="btn-confirm" id="btnContinue" onclick="fecharQuiz()">CONTINUAR →</button>
+  </div>
+</div>
+
+<!-- MODAL RESULTADOS -->
+<div id="resultadosOverlay">
+  <div class="resultados-card">
+    <div class="resultados-header">
+      <h2>📊 RESULTADOS</h2>
+      <button class="btn-fechar-res" onclick="fecharResultados()" title="Fechar">✕</button>
+    </div>
+    <div class="resultados-scroll" id="resultadosScroll">
+      <!-- preenchido via JS -->
+    </div>
+    <div class="proficiencia-box" id="proficienciaBox">
+      <!-- preenchido via JS -->
+    </div>
+  </div>
+</div>
+
+<!-- BOTÃO VER RESULTADOS (fixo, canto inferior direito) -->
+<button id="btnVerResultados" onclick="abrirResultados()">📊 Ver Resultados</button>
+
+<!-- JOGO -->
+<div id="gameWrapper">
+  <div id="gameHeader">
+    <div class="logo">⚡ TABULEIRO 3D</div>
+    <div class="header-stats">
+      <div class="stat-badge acertos">✅ ACERTOS: <span id="hAcertos">0</span></div>
+      <div class="stat-badge erros">❌ ERROS: <span id="hErros">0</span></div>
+      <div class="stat-badge casa">📍 CASA: <span id="hCasa">0</span>/60</div>
+    </div>
+  </div>
+  <div id="progressBar"><div id="progressFill"></div></div>
+  <div id="canvasContainer"></div>
+  <div id="gameFooter">
+    <button class="btn-reset" onclick="resetGame()">↺ REINICIAR</button>
+    <div id="diceResult">— ROLE O DADO —</div>
+    <button class="btn-roll" id="btnRoll" onclick="iniciarGiro()">🎲 ROLAR DADO</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  BANCO DE QUESTÕES
+// ══════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
+//  BANCO DE QUESTÕES (atualizado)
+// ══════════════════════════════════════════════════════════
+const QUESTOES = [
+  // ── 1. Baterias de íons de lítio e aplicações ──
+  { tipo:'mc', texto:"Qual característica das baterias de íons de lítio favoreceu sua utilização em dispositivos eletrônicos portáteis?", opcoes:["Baixa capacidade de armazenamento de energia.","Alta densidade energética e possibilidade de recarga.","Necessidade de substituição após cada utilização.","Ausência de reações químicas durante o funcionamento.","Utilização exclusiva em equipamentos industriais."], gabarito:1, conteudo:"Baterias de íons de lítio e aplicações", solo:"Uniestrutural" },
+  { tipo:'mc', texto:"Qual alternativa apresenta aplicações comuns das baterias de íons de lítio?", opcoes:["Celulares, notebooks e veículos elétricos.","Apenas motores movidos a combustão.","Somente equipamentos de geração hidrelétrica.","Exclusivamente sistemas de aquecimento a gás.","Apenas máquinas industriais de grande porte."], gabarito:0, conteudo:"Baterias de íons de lítio e aplicações", solo:"Multiestrutural" },
+  { tipo:'mc', texto:"Uma empresa pretende desenvolver um veículo elétrico com maior autonomia. Considerando o funcionamento das baterias, qual característica seria especialmente importante?", opcoes:["Menor capacidade de armazenamento de energia.","Maior densidade energética da bateria.","Aumento da massa dos componentes sem ganho energético.","Redução da capacidade de recarga.","Eliminação do circuito elétrico."], gabarito:1, conteudo:"Baterias de íons de lítio e aplicações", solo:"Relacional" },
+  { tipo:'vf', texto:"As baterias de íons de lítio são utilizadas em celulares, notebooks e veículos elétricos devido à sua capacidade de armazenar energia e fornecer eletricidade.", gabarito:0, conteudo:"Baterias de íons de lítio e aplicações", solo:"Uniestrutural" },
+  { tipo:'aberta', texto:"Qual elemento químico dá nome às baterias de íons de lítio?", respostaEsperada:["lítio","litio","lítio."], conteudo:"Baterias de íons de lítio e aplicações", solo:"Uniestrutural" },
+
+  // ── 2. Economia circular e sustentabilidade ──
+  { tipo:'mc', texto:"O que caracteriza a economia circular?", opcoes:["Produzir, consumir e descartar sem reaproveitamento.","Aumentar continuamente a extração de recursos naturais.","Reaproveitar materiais e prolongar o ciclo de vida dos produtos.","Substituir todos os produtos por materiais descartáveis.","Eliminar a necessidade de reciclagem."], gabarito:2, conteudo:"Economia circular e sustentabilidade", solo:"Uniestrutural" },
+  { tipo:'mc', texto:"A reciclagem de baterias de íons de lítio contribui para a sustentabilidade porque:", opcoes:["Impede completamente o consumo de energia.","Permite recuperar materiais e reduzir a necessidade de novas extrações minerais.","Aumenta a quantidade de resíduos descartados.","Elimina todas as etapas industriais de fabricação.","Torna desnecessário o desenvolvimento de novas tecnologias."], gabarito:1, conteudo:"Economia circular e sustentabilidade", solo:"Relacional" },
+  { tipo:'mc', texto:"Uma indústria passou a utilizar materiais recuperados de baterias usadas na fabricação de novas baterias. Essa iniciativa representa:", opcoes:["Economia linear, pois os materiais são descartados.","Obsolescência programada.","Economia circular, pois os materiais retornam ao ciclo produtivo.","Aumento da exploração de recursos sem reaproveitamento.","Descarte controlado sem recuperação de materiais."], gabarito:2, conteudo:"Economia circular e sustentabilidade", solo:"Abstrato estendido" },
+  { tipo:'vf', texto:"A economia circular busca reduzir o desperdício por meio do reaproveitamento, da reutilização e da reciclagem de materiais.", gabarito:0, conteudo:"Economia circular e sustentabilidade", solo:"Multiestrutural" },
+  { tipo:'aberta', texto:"Qual modelo econômico busca manter os materiais em uso pelo maior tempo possível, reduzindo o desperdício?", respostaEsperada:["economia circular","economia-circular","circular"], conteudo:"Economia circular e sustentabilidade", solo:"Uniestrutural" },
+
+  // ── 3. Impactos ambientais do descarte ──
+  { tipo:'mc', texto:"O descarte inadequado de baterias de íons de lítio pode provocar:", opcoes:["Contaminação do solo e da água.","Aumento natural da fertilidade do solo.","Produção espontânea de água potável.","Redução de todos os resíduos industriais.","Neutralização de substâncias tóxicas."], gabarito:0, conteudo:"Impactos ambientais do descarte", solo:"Uniestrutural" },
+  { tipo:'mc', texto:"Por que o descarte de baterias de íons de lítio no lixo comum pode representar um risco de incêndio?", opcoes:["Porque a bateria contém apenas água.","Porque danos físicos podem provocar curtos-circuitos e reações que levam ao superaquecimento.","Porque o plástico da carcaça sempre entra em combustão espontânea.","Porque o lítio transforma o oxigênio em combustível.","Porque a bateria deixa de apresentar energia após o uso."], gabarito:1, conteudo:"Impactos ambientais do descarte", solo:"Relacional" },
+  { tipo:'mc', texto:"Uma comunidade identificou o descarte frequente de baterias em um terreno próximo a um córrego. Qual medida seria mais adequada para reduzir os riscos ambientais?", opcoes:["Enterrar as baterias em maior profundidade.","Queimar os materiais para diminuir o volume dos resíduos.","Encaminhar as baterias para pontos de coleta e sistemas adequados de reciclagem.","Descartar as baterias diretamente no córrego.","Misturar as baterias ao lixo orgânico."], gabarito:2, conteudo:"Impactos ambientais do descarte", solo:"Abstrato estendido" },
+  { tipo:'vf', texto:"Uma bateria danificada pode apresentar riscos ambientais e de segurança, mesmo quando já não é utilizada em um equipamento eletrônico.", gabarito:0, conteudo:"Impactos ambientais do descarte", solo:"Uniestrutural" },
+  { tipo:'aberta', texto:"Qual recurso natural pode ser contaminado pelo descarte inadequado de baterias, atingindo também os aquíferos?", respostaEsperada:["solo","o solo","água","agua","o solo e a água","solo e água"], conteudo:"Impactos ambientais do descarte", solo:"Uniestrutural" },
+
+  // ── 4. Conceitos básicos de eletroquímica (oxirredução) ──
+  { tipo:'mc', texto:"Em uma reação de oxidação, uma espécie química:", opcoes:["Recebe elétrons.","Perde elétrons.","Não sofre alteração eletrônica.","Recebe prótons obrigatoriamente.","Transforma-se necessariamente em gás."], gabarito:1, conteudo:"Conceitos básicos de eletroquímica (oxirredução)", solo:"Uniestrutural" },
+  { tipo:'mc', texto:"Em uma reação de oxirredução, a redução corresponde ao processo em que uma espécie química:", opcoes:["Perde elétrons.","Recebe elétrons.","Perde todos os seus átomos.","Libera exclusivamente energia térmica.","Deixa de participar da reação."], gabarito:1, conteudo:"Conceitos básicos de eletroquímica (oxirredução)", solo:"Uniestrutural" },
+  { tipo:'mc', texto:"Durante uma reação de oxirredução, uma espécie perde elétrons e outra recebe esses elétrons. Isso significa que:", opcoes:["Oxidação e redução ocorrem de maneira independente.","Ocorre transferência de elétrons entre espécies químicas.","Os elétrons são destruídos durante a reação.","Apenas uma espécie química participa do processo.","A reação não envolve transformações químicas."], gabarito:1, conteudo:"Conceitos básicos de eletroquímica (oxirredução)", solo:"Relacional" },
+  { tipo:'vf', texto:"Oxidação e redução são processos que ocorrem simultaneamente em uma reação de oxirredução.", gabarito:0, conteudo:"Conceitos básicos de eletroquímica (oxirredução)", solo:"Relacional" },
+  { tipo:'aberta', texto:"Como é chamado o processo químico em que uma espécie perde elétrons?", respostaEsperada:["oxidação","oxidacao","oxidação."], conteudo:"Conceitos básicos de eletroquímica (oxirredução)", solo:"Uniestrutural" },
+
+  // ── 5. Processos de reciclagem (desmontagem) ──
+  { tipo:'mc', texto:"Qual é o principal objetivo da desmontagem de uma bateria durante o processo de reciclagem?", opcoes:["Aumentar sua capacidade energética.","Separar os componentes para facilitar as etapas posteriores de recuperação.","Transformar todos os materiais em uma única substância.","Produzir energia elétrica para a indústria.","Eliminar completamente os metais presentes."], gabarito:1, conteudo:"Processos de reciclagem (desmontagem)", solo:"Uniestrutural" },
+  { tipo:'mc', texto:"Por que a desmontagem deve ser realizada com procedimentos de segurança específicos?", opcoes:["Porque todas as baterias são compostas apenas por materiais inertes.","Porque podem existir energia residual, eletrólitos e componentes que oferecem riscos.","Porque a desmontagem transforma o lítio em água.","Porque o processo não apresenta riscos químicos ou elétricos.","Porque os componentes internos não podem ser separados."], gabarito:1, conteudo:"Processos de reciclagem (desmontagem)", solo:"Relacional" },
+  { tipo:'mc', texto:"Uma unidade de reciclagem recebe baterias usadas e precisa recuperar diferentes materiais. Qual sequência representa uma organização geral adequada do processo?", opcoes:["Desmontagem, separação dos componentes e etapas de recuperação dos materiais.","Descarte no solo, queima e armazenamento.","Mistura de todos os componentes e descarte final.","Lavagem, descarte e incineração obrigatória.","Trituração sem qualquer controle e liberação dos resíduos no ambiente."], gabarito:0, conteudo:"Processos de reciclagem (desmontagem)", solo:"Multiestrutural" },
+  { tipo:'vf', texto:"A desmontagem permite separar partes da bateria e facilita a recuperação dos materiais presentes em seus componentes.", gabarito:0, conteudo:"Processos de reciclagem (desmontagem)", solo:"Relacional" },
+  { tipo:'aberta', texto:"Qual etapa da reciclagem consiste em separar fisicamente os componentes da bateria?", respostaEsperada:["desmontagem","desmontagem e separação mecânica","separação mecânica","desmontagem e separacao mecanica"], conteudo:"Processos de reciclagem (desmontagem)", solo:"Uniestrutural" },
+
+  // ── 6. Segurança no manuseio e reciclagem ──
+  { tipo:'mc', texto:"Qual atitude é adequada ao encontrar uma bateria de íons de lítio danificada?", opcoes:["Perfurá-la para verificar seu interior.","Aquecê-la para eliminar a carga residual.","Evitar o contato direto e encaminhá-la a profissionais ou pontos especializados.","Colocá-la junto aos resíduos orgânicos.","Desmontá-la sem equipamentos de proteção."], gabarito:2, conteudo:"Segurança no manuseio e reciclagem", solo:"Abstrato estendido" },
+  { tipo:'mc', texto:"Qual é a finalidade do uso de equipamentos de proteção individual durante atividades de reciclagem?", opcoes:["Aumentar a velocidade das reações químicas.","Reduzir a exposição dos trabalhadores a riscos físicos, químicos e mecânicos.","Substituir os procedimentos de segurança.","Eliminar a necessidade de treinamento.","Impedir a separação dos componentes."], gabarito:1, conteudo:"Segurança no manuseio e reciclagem", solo:"Uniestrutural" },
+  { tipo:'mc', texto:"Durante o armazenamento de baterias usadas, uma empresa percebe que algumas unidades estão danificadas. Qual procedimento é mais adequado?", opcoes:["Armazená-las junto a materiais inflamáveis.","Empilhá-las sem controle.","Segregar as unidades danificadas e seguir procedimentos técnicos específicos de segurança.","Perfurar as unidades para evitar explosões.","Descartá-las em recipientes com resíduos comuns."], gabarito:2, conteudo:"Segurança no manuseio e reciclagem", solo:"Relacional" },
+  { tipo:'vf', texto:"Baterias de íons de lítio podem apresentar riscos de incêndio quando são perfuradas, esmagadas ou submetidas a condições inadequadas.", gabarito:0, conteudo:"Segurança no manuseio e reciclagem", solo:"Relacional" },
+  { tipo:'aberta', texto:"Qual equipamento de proteção individual é utilizado para proteger as mãos durante atividades de manuseio?", respostaEsperada:["luvas","luva","luvas de proteção"], conteudo:"Segurança no manuseio e reciclagem", solo:"Uniestrutural" },
+
+  // ── 7. Estrutura e funcionamento de baterias de íons de lítio ──
+  { tipo:'mc', texto:"Qual componente de uma bateria de íons de lítio permite a passagem de íons entre os eletrodos?", opcoes:["Carcaça externa.","Eletrólito.","Isolante externo.","Terminal metálico.","Revestimento plástico."], gabarito:1, conteudo:"Estrutura e funcionamento de baterias de íons de lítio", solo:"Uniestrutural" },
+  { tipo:'mc', texto:"Qual é a função do separador em uma bateria de íons de lítio?", opcoes:["Permitir o contato direto entre os eletrodos.","Impedir o fluxo de íons.","Evitar o contato direto entre os eletrodos, permitindo a passagem de íons.","Produzir elétrons durante a descarga.","Armazenar toda a energia da bateria."], gabarito:2, conteudo:"Estrutura e funcionamento de baterias de íons de lítio", solo:"Relacional" },
+  { tipo:'mc', texto:"Durante o funcionamento de uma bateria de íons de lítio, os íons de lítio se deslocam pelo eletrólito, enquanto os elétrons percorrem o circuito externo. Essa organização permite:", opcoes:["A ocorrência de reações eletroquímicas e a produção de corrente elétrica.","A interrupção permanente da transferência de cargas.","A transformação dos elétrons em prótons.","A eliminação dos eletrodos durante a descarga.","O funcionamento sem qualquer reação química."], gabarito:0, conteudo:"Estrutura e funcionamento de baterias de íons de lítio", solo:"Relacional" },
+  { tipo:'vf', texto:"O separador de uma bateria de íons de lítio impede o contato direto entre os eletrodos, mas permite a movimentação dos íons pelo eletrólito.", gabarito:0, conteudo:"Estrutura e funcionamento de baterias de íons de lítio", solo:"Relacional" },
+  { tipo:'aberta', texto:"Qual componente da bateria permite a movimentação dos íons de lítio entre os eletrodos?", respostaEsperada:["eletrólito","eletrolito","eletrólito."], conteudo:"Estrutura e funcionamento de baterias de íons de lítio", solo:"Uniestrutural" },
+
+  // ── 8. Conceitos básicos de eletroquímica (fluxo de elétrons) ──
+  { tipo:'mc', texto:"Durante a descarga de uma bateria de íons de lítio, os elétrons percorrem o circuito externo:", opcoes:["Do cátodo para o ânodo.","Do ânodo para o cátodo.","Do eletrólito para a carcaça.","Sem apresentar direção definida.","Do separador para o eletrólito."], gabarito:1, conteudo:"Conceitos básicos de eletroquímica (fluxo de elétrons)", solo:"Uniestrutural" },
+  { tipo:'mc', texto:"Qual é a relação entre o fluxo de elétrons e o funcionamento de um aparelho conectado a uma bateria?", opcoes:["O fluxo de elétrons pelo circuito externo permite a transferência de energia elétrica ao aparelho.","Os elétrons permanecem dentro do eletrólito e não participam do circuito.","O aparelho funciona porque os elétrons são consumidos e desaparecem.","A corrente elétrica ocorre sem movimentação de cargas.","Os elétrons transformam-se em íons de lítio ao chegar ao aparelho."], gabarito:0, conteudo:"Conceitos básicos de eletroquímica (fluxo de elétrons)", solo:"Relacional" },
+  { tipo:'mc', texto:"Um estudante afirma que, durante a descarga, os elétrons passam pelo eletrólito da bateria para chegar ao outro eletrodo. Qual avaliação está correta?", opcoes:["A afirmação está correta, pois elétrons e íons percorrem sempre o mesmo caminho.","A afirmação está incorreta, pois os elétrons percorrem o circuito externo, enquanto os íons se movimentam pelo eletrólito.","A afirmação está correta, pois o eletrólito é um fio metálico.","A afirmação está incorreta, pois não existe movimentação de cargas durante a descarga.","A afirmação está correta, pois o separador conduz elétrons livremente."], gabarito:1, conteudo:"Conceitos básicos de eletroquímica (fluxo de elétrons)", solo:"Relacional" },
+  { tipo:'vf', texto:"Durante a descarga de uma bateria de íons de lítio, os elétrons percorrem o circuito externo, contribuindo para o funcionamento do dispositivo conectado.", gabarito:0, conteudo:"Conceitos básicos de eletroquímica (fluxo de elétrons)", solo:"Relacional" },
+  { tipo:'aberta', texto:"Qual partícula subatômica apresenta carga elétrica negativa e percorre o circuito externo durante a descarga?", respostaEsperada:["elétron","eletron","elétrons","eletrons"], conteudo:"Conceitos básicos de eletroquímica (fluxo de elétrons)", solo:"Uniestrutural" },
+
+  // ── 9. Processos de reciclagem (desafios) ──
+  { tipo:'mc', texto:"Um dos principais desafios da reciclagem de baterias de íons de lítio é:", opcoes:["A ausência de materiais que possam ser recuperados.","A complexidade da composição química e física das baterias.","A inexistência de metais em seus componentes.","A facilidade de separação de todos os materiais.","A impossibilidade de realizar qualquer processo de reciclagem."], gabarito:1, conteudo:"Processos de reciclagem (desafios)", solo:"Uniestrutural" },
+  { tipo:'mc', texto:"Por que a composição química diferente entre os tipos de baterias pode dificultar a reciclagem?", opcoes:["Porque todas as baterias possuem exatamente os mesmos materiais.","Porque os processos de recuperação podem precisar ser adaptados conforme os materiais presentes.","Porque a composição química não interfere nos processos industriais.","Porque os materiais deixam de existir após a descarga.","Porque todas as baterias podem ser recicladas utilizando uma única etapa."], gabarito:1, conteudo:"Processos de reciclagem (desafios)", solo:"Relacional" },
+  { tipo:'mc', texto:"Uma empresa pretende melhorar a eficiência de sua unidade de reciclagem. Após analisar o processo, percebe que há grande perda de materiais durante a separação dos componentes. Qual estratégia seria mais adequada?", opcoes:["Eliminar o controle das etapas de separação.","Aperfeiçoar as tecnologias de separação e recuperação dos materiais.","Aumentar o descarte dos resíduos sem tratamento.","Misturar todos os materiais antes da recuperação.","Interromper a identificação dos componentes químicos."], gabarito:1, conteudo:"Processos de reciclagem (desafios)", solo:"Abstrato estendido" },
+  { tipo:'vf', texto:"O custo dos processos, a complexidade da separação dos componentes e a necessidade de tecnologias adequadas são desafios para a reciclagem de baterias de íons de lítio.", gabarito:0, conteudo:"Processos de reciclagem (desafios)", solo:"Multiestrutural" },
+  { tipo:'aberta', texto:"Como é chamado o processo de separação de metais de materiais sólidos por meio de soluções químicas?", respostaEsperada:["lixiviação","lixiviacao","lixiviação."], conteudo:"Processos de reciclagem (desafios)", solo:"Uniestrutural" },
+
+  // ── DESAFIO (questões adaptadas de vestibulares) ──
+  { tipo:'mc', texto:"Os experimentos de Lavoisier contribuíram para compreender a combustão como uma transformação química. Atualmente, sabe-se que a combustão de um combustível orgânico envolve:", opcoes:["Uma reação de decomposição que libera energia e produz substâncias mais simples.","Um processo de redução do combustível, provocado pela ausência de oxigênio.","Um processo de oxidação do combustível pelo oxigênio, formando novas substâncias.","Uma transformação física que altera apenas o estado de agregação do combustível.","Um processo no qual a massa dos reagentes diminui devido à liberação de energia."], gabarito:2, conteudo:"Desafio — Combustão e oxirredução", solo:"Relacional" },
+  { tipo:'mc', texto:"Automóveis movidos a etanol apresentavam maior dificuldade de partida em dias frios, especialmente nos modelos antigos. Isso ocorre porque o etanol apresenta ligações de hidrogênio entre suas moléculas. Qual é a consequência dessas interações intermoleculares?", opcoes:["Aumentam a pressão de vapor do etanol, facilitando sua evaporação.","Reduzem a pressão de vapor do etanol, dificultando sua evaporação em baixas temperaturas.","Impedem que o etanol participe de reações de combustão.","Transformam o etanol em uma substância iônica em temperaturas baixas.","Fazem com que o etanol apresente comportamento semelhante ao dos metais."], gabarito:1, conteudo:"Desafio — Forças intermoleculares", solo:"Relacional" },
+  { tipo:'mc', texto:"Em um experimento, um pedaço de papel é embebido em uma mistura de álcool e água e, posteriormente, incendiado. O álcool entra em combustão, mas o papel permanece praticamente intacto. Qual é a explicação química para esse fenômeno?", opcoes:["A combustão do álcool é endotérmica e retira energia do papel.","A água transforma o papel em uma substância não inflamável por meio de uma reação química.","A água absorve parte significativa do calor liberado pela combustão do álcool, dificultando que o papel atinja sua temperatura de ignição.","O álcool não sofre combustão na presença de água.","A água impede completamente a ocorrência de reações exotérmicas."], gabarito:2, conteudo:"Desafio — Termoquímica", solo:"Relacional" },
+  { tipo:'mc', texto:"As baterias de íons de lítio armazenam energia por meio da movimentação e intercalação de íons entre estruturas de materiais como o grafite. Uma alternativa tecnológica é a utilização de íons sódio. Considerando baterias de mesma massa e volume, qual afirmação explica uma possível desvantagem energética das baterias de íons de sódio?", opcoes:["O íon sódio apresenta menor massa e maior raio iônico que o íon lítio.","O íon sódio apresenta maior massa e maior raio iônico que o íon lítio, o que pode limitar a quantidade de energia armazenada por unidade de massa e volume.","O íon sódio não apresenta carga elétrica, impossibilitando sua movimentação.","O íon lítio apresenta maior massa e maior raio iônico que o íon sódio.","Ambos os íons apresentam propriedades idênticas, pois possuem a mesma carga elétrica."], gabarito:1, conteudo:"Desafio — Baterias de íons de lítio e sódio", solo:"Relacional" },
+  { tipo:'mc', texto:"O cloreto de sódio é encontrado naturalmente na água do mar e também em depósitos subterrâneos conhecidos como sal-gema. Sobre esse composto, é correto afirmar:", opcoes:["Sua presença na água do mar ocorre porque apresenta ligações covalentes.","É insolúvel em água por apresentar estrutura cristalina.","É um composto iônico formado pela atração eletrostática entre íons de cargas opostas.","O sal extraído do oceano apresenta propriedades químicas diferentes do sal-gema.","Sua composição depende da origem geográfica de extração."], gabarito:2, conteudo:"Desafio — Ligações químicas", solo:"Uniestrutural" },
+  { tipo:'mc', texto:"Duas barras metálicas, uma de ferro e outra de aço inoxidável, são armazenadas durante um longo período em ambiente úmido e na presença de oxigênio. Considerando o comportamento desses materiais, qual alternativa representa melhor a tendência de suas massas?", opcoes:["A massa das duas barras permanece constante.","A massa do ferro diminui e a do aço inoxidável aumenta.","A massa das duas barras diminui devido à perda de elétrons.","A massa do ferro tende a aumentar devido à formação de produtos de corrosão, enquanto a do aço inoxidável tende a permanecer praticamente constante.","A massa do ferro permanece constante, enquanto a do aço inoxidável diminui."], gabarito:3, conteudo:"Desafio — Corrosão e oxirredução", solo:"Relacional" },
+  { tipo:'mc', texto:"Uma proposta tecnológica consiste em capturar dióxido de carbono da atmosfera e utilizá-lo na produção de metano, empregando hidrogênio obtido de fontes renováveis. Posteriormente, o metano pode ser utilizado como combustível. Considerando o ciclo do carbono, é correto afirmar:", opcoes:["A combustão do metano não libera dióxido de carbono.","O metano produzido não pode participar de reações de combustão.","O dióxido de carbono capturado é transformado permanentemente em uma substância que não retorna à atmosfera.","A utilização de catalisadores elimina completamente a emissão de gases durante a combustão.","A proposta envolve capturar CO₂ para produzir combustível, que pode liberar novamente CO₂ durante sua combustão."], gabarito:4, conteudo:"Desafio — Química ambiental e ciclo do carbono", solo:"Abstrato estendido" },
+  { tipo:'mc', texto:"Pesquisadores do Instituto de Pesquisas Energéticas e Nucleares (IPEN), associado à USP, investigaram a utilização direta do caldo de cana-de-açúcar em células a combustível para produzir energia elétrica. Uma das vantagens ambientais dessa proposta é:", opcoes:["Eliminar a necessidade de qualquer reação de oxidação.","Impedir a formação de energia elétrica durante o processo.","Evitar a produção de vinhaça, resíduo associado à fabricação de etanol a partir do caldo de cana.","Substituir completamente o oxigênio utilizado nas reações eletroquímicas.","Impedir a movimentação de elétrons entre os eletrodos."], gabarito:2, conteudo:"Desafio — Eletroquímica e sustentabilidade", solo:"Relacional" },
+];
+
+const TODAS_QUESTOES = QUESTOES;
+const LETRAS = ['A','B','C','D','E'];
+const TOTAL_CASAS = 60, COLS = 10, ROWS = 6;
+
+// ══════════════════════════════════════════════════════════
+//  ESTADO DO JOGO
+// ══════════════════════════════════════════════════════════
+let estado = {
+  casaAtual:0, casaDestino:0,
+  acertos:0, erros:0, turnos:0,
+  girando:false, parando:false, tempoGiro:0,
+  numeroSorteado:1, frameContador:0,
+  anguloX:0.5, anguloY:0.3,
+  alvoX:0.5, alvoY:0.3,
+  anguloYPersonagem:0,
+  venceu:false,
+  particulas:[],
+  questaoAtual:null,
+  respostaSelecionada:null,
+  questoesUsadas:[],
+  aguardandoResposta:false,
+  historicoRespostas: [],
+  ordemOpcoes: [], gabaritoExibido: null, ultimoCorreto: false,
+  respostaAbertaTexto: '',
+  // Dados do estudante e partida
+  estudante: { nome: '', turma: '' },
+  inicioPartida: null,
+  // Controle de casas especiais (evita reativação involuntária no mesmo movimento)
+  casaEspecialAplicada: false,
+  movimentoBonusAtivo: false,
+};
+let timerQuiz = null, timerVitoria = null, timerToast = null, chaveHeader = '';
+
+const FACE_ALVOS = {
+  1: { x: 0,                y: 0              },
+  2: { x: -Math.PI/2,       y: 0              },
+  3: { x: 0,                y: -Math.PI/2     },
+  4: { x: 0,                y:  Math.PI/2     },
+  5: { x:  Math.PI/2,       y: 0              },
+  6: { x:  Math.PI,         y: 0              },
+};
+
+const CASAS_ESPECIAIS = {5:'bonus',12:'penalidade',19:'bonus',24:'penalidade',31:'bonus',38:'penalidade',44:'bonus',52:'penalidade'};
+
+// ══════════════════════════════════════════════════════════
+//  QUIZ
+// ══════════════════════════════════════════════════════════
+function embaralhar(arr){
+  for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  return arr;
+}
+
+function normalizarTexto(str){
+  return (str || '').toString().trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // remove acentos
+    .replace(/[^\w\s]/g, '') // remove pontuação
+    .replace(/\s+/g, ' ');
+}
+
+function abrirQuiz() {
+  if(estado.questoesUsadas.length >= TODAS_QUESTOES.length) estado.questoesUsadas=[];
+  let disp = TODAS_QUESTOES.map((_,i)=>i).filter(i=>!estado.questoesUsadas.includes(i));
+  let idx  = disp[Math.floor(Math.random()*disp.length)];
+  estado.questoesUsadas.push(idx);
+  estado.questaoAtual = idx;
+  estado.respostaSelecionada = null;
+  estado.aguardandoResposta  = true;
+  estado.respostaAbertaTexto = '';
+
+  const q = TODAS_QUESTOES[idx];
+  const isVF = q.tipo === 'vf';
+  const isAberta = q.tipo === 'aberta';
+
+  document.getElementById('qNum').textContent  = `Questão ${estado.historicoRespostas.length+1}`;
+  document.getElementById('qDice').textContent = `🎲 Dado: ${estado.numeroSorteado}`;
+  document.getElementById('qText').textContent = q.texto;
+
+  const badge = document.getElementById('qTypeBadge');
+  if(isAberta){ badge.textContent='RESPOSTA CURTA'; badge.className='quiz-type-badge vf'; }
+  else if(isVF){ badge.textContent='VERDADEIRO/FALSO'; badge.className='quiz-type-badge vf'; }
+  else         { badge.textContent='MÚLTIPLA ESCOLHA'; badge.className='quiz-type-badge mc'; }
+
+  const area = document.getElementById('qOptionsArea');
+  area.innerHTML = '';
+
+  if(isAberta){
+    // Caixa de texto para resposta de uma palavra
+    const wrap = document.createElement('div');
+    wrap.className = 'aberta-wrap';
+    const label = document.createElement('div');
+    label.className = 'aberta-label';
+    label.textContent = 'Digite a resposta em uma palavra ou expressão curta';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.id = 'inputRespostaAberta';
+    input.placeholder = 'Ex.: lítio, oxidação, eletrólito...';
+    input.autocomplete = 'off';
+    input.setAttribute('aria-label', 'Campo de resposta curta');
+    input.addEventListener('input', function(){
+      estado.respostaAbertaTexto = this.value;
+      document.getElementById('btnConfirm').disabled = !this.value.trim();
+    });
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' && this.value.trim()){ e.preventDefault(); confirmarResposta(); }
+    });
+    wrap.appendChild(label);
+    wrap.appendChild(input);
+    area.appendChild(wrap);
+    setTimeout(()=> input.focus(), 120);
+  } else if(isVF){
+    const div = document.createElement('div'); div.className='vf-buttons'; estado.gabaritoExibido = q.gabarito;
+    ['Verdadeiro','Falso'].forEach((label, i) => {
+      const btn = document.createElement('button');
+      btn.className = `vf-btn ${i===0?'verd':'fals'}`;
+      btn.dataset.idx = i;
+      btn.innerHTML = `<span class="vf-icon">${i===0?'✅':'❌'}</span>${label}`;
+      btn.addEventListener('click', ()=> selecionarVF(i));
+      div.appendChild(btn);
+    });
+    area.appendChild(div);
+  } else {
+    const div = document.createElement('div'); div.className='quiz-options'; div.setAttribute('role','radiogroup');
+    const ordem = embaralhar(q.opcoes.map((_,i)=>i));
+    estado.ordemOpcoes = ordem;
+    estado.gabaritoExibido = ordem.indexOf(q.gabarito);
+    ordem.forEach((orig, i) => {
+      const el = document.createElement('div');
+      el.className='quiz-option'; el.dataset.idx=i;
+      el.setAttribute('role','radio'); el.setAttribute('aria-checked','false'); el.tabIndex=0;
+      const letra = document.createElement('span'); letra.className='opt-letter'; letra.textContent=LETRAS[i];
+      el.append(letra, ' '+q.opcoes[orig]);
+      el.addEventListener('click', ()=> selecionarOpcao(i));
+      el.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); selecionarOpcao(i); } });
+      div.appendChild(el);
+    });
+    area.appendChild(div);
+  }
+
+  const fb=document.getElementById('feedbackBar');
+  fb.className=''; fb.style.display='none';
+  document.getElementById('btnConfirm').style.display='block';
+  document.getElementById('btnConfirm').disabled = isAberta ? true : true;
+  document.getElementById('btnContinue').style.display='none';
+
+  document.getElementById('quizOverlay').classList.add('show');
+  document.getElementById('quizCard').focus();
+}
+
+function selecionarOpcao(idx){
+  if(!estado.aguardandoResposta) return;
+  estado.respostaSelecionada = idx;
+  document.querySelectorAll('.quiz-option').forEach((el,i)=>{
+    el.classList.remove('selected');
+    el.setAttribute('aria-checked', String(i===idx));
+    if(i===idx) el.classList.add('selected');
+  });
+  document.getElementById('btnConfirm').disabled=false;
+}
+
+function selecionarVF(idx){
+  if(!estado.aguardandoResposta) return;
+  estado.respostaSelecionada = idx;
+  document.querySelectorAll('.vf-btn').forEach((el,i)=>{
+    el.classList.remove('vf-selected-v','vf-selected-f');
+    if(i===idx) el.classList.add(i===0?'vf-selected-v':'vf-selected-f');
+  });
+  document.getElementById('btnConfirm').disabled=false;
+}
+
+function confirmarResposta(){
+  const q = TODAS_QUESTOES[estado.questaoAtual];
+  const isAberta = q.tipo === 'aberta';
+  const isVF = q.tipo === 'vf';
+
+  // Validação de entrada
+  if(isAberta){
+    if(!estado.aguardandoResposta || !(estado.respostaAbertaTexto || '').trim()) return;
+  } else {
+    if(!estado.aguardandoResposta || estado.respostaSelecionada===null) return;
+  }
+
+  let correto = false;
+  let textoEscolhido = '';
+  let textoCorreto = '';
+
+  if(isAberta){
+    const digitado = normalizarTexto(estado.respostaAbertaTexto);
+    const esperadas = (q.respostaEsperada || []).map(normalizarTexto);
+    correto = esperadas.some(esp => digitado === esp || digitado.includes(esp) || esp.includes(digitado));
+    textoEscolhido = (estado.respostaAbertaTexto || '').trim();
+    textoCorreto = (q.respostaEsperada && q.respostaEsperada[0]) ? q.respostaEsperada[0] : '—';
+    // Desabilita input
+    const inp = document.getElementById('inputRespostaAberta');
+    if(inp){ inp.disabled = true; inp.style.opacity = '0.7'; }
+  } else if(isVF){
+    const gab = estado.gabaritoExibido;
+    correto = estado.respostaSelecionada === gab;
+    textoEscolhido = estado.respostaSelecionada === 0 ? 'Verdadeiro' : 'Falso';
+    textoCorreto   = q.gabarito === 0 ? 'Verdadeiro' : 'Falso';
+    const btns = document.querySelectorAll('.vf-btn');
+    btns.forEach(b => b.classList.add('disabled'));
+    btns[estado.respostaSelecionada].classList.remove('vf-selected-v','vf-selected-f');
+    if(correto){
+      btns[estado.respostaSelecionada].classList.add('vf-correct');
+    } else {
+      btns[estado.respostaSelecionada].classList.add('vf-wrong');
+      btns[q.gabarito].classList.add('vf-reveal');
+    }
+  } else {
+    const gab = estado.gabaritoExibido;
+    correto = estado.respostaSelecionada === gab;
+    const idxOrigEscolhido = estado.ordemOpcoes[estado.respostaSelecionada];
+    textoEscolhido = LETRAS[estado.respostaSelecionada] + ') ' + q.opcoes[idxOrigEscolhido];
+    textoCorreto   = LETRAS[gab] + ') ' + q.opcoes[q.gabarito];
+    const opts = document.querySelectorAll('.quiz-option');
+    opts.forEach(el => el.classList.add('disabled'));
+    opts[estado.respostaSelecionada].classList.remove('selected');
+    if(correto){
+      opts[estado.respostaSelecionada].classList.add('correct');
+    } else {
+      opts[estado.respostaSelecionada].classList.add('wrong');
+      opts[gab].classList.add('reveal');
+    }
+  }
+
+  estado.ultimoCorreto = correto;
+
+  // Registro completo da resposta
+  estado.historicoRespostas.push({
+    id: estado.historicoRespostas.length + 1,
+    questaoId: estado.questaoAtual,
+    tipo: q.tipo,
+    enunciado: q.texto,
+    respostaEscolhida: textoEscolhido,
+    respostaCorreta: textoCorreto,
+    acertou: correto,
+    conteudo: q.conteudo || 'Eletroquímica / Baterias de lítio',
+    solo: q.solo || null,
+    timestamp: new Date().toISOString(),
+    justificativa: null
+  });
+
+  // Feedback visual (sem justificativa longa — apenas se acertou/errou + resposta correta)
+  const fb = document.getElementById('feedbackBar');
+  fb.style.display = 'flex';
+  if(correto){
+    fb.className = 'success show';
+    document.getElementById('fbIcon').textContent = '🎉';
+    document.getElementById('fbText').innerHTML = `<strong>Correto!</strong> Você avançará ${estado.numeroSorteado} casa${estado.numeroSorteado>1?'s':''}.`;
+    estado.acertos++;
+  } else {
+    fb.className = 'error show';
+    document.getElementById('fbIcon').textContent = '❌';
+    document.getElementById('fbText').innerHTML = `<strong>Errado!</strong> Resposta correta: <strong>${textoCorreto}</strong>. Você permanece na mesma casa.`;
+    estado.erros++;
+  }
+
+  estado.aguardandoResposta = false;
+  document.getElementById('btnConfirm').style.display = 'none';
+  const btnC = document.getElementById('btnContinue');
+  btnC.style.display = 'block';
+  if(correto){
+    btnC.textContent = '🚀 AVANÇAR CASAS →';
+    btnC.style.background = 'linear-gradient(135deg,#2ed573,#20b060)';
+    btnC.style.boxShadow = '0 0 20px rgba(46,213,115,0.4)';
+  } else {
+    btnC.textContent = '↩ CONTINUAR JOGANDO';
+    btnC.style.background = 'linear-gradient(135deg,#ff4757,#c0392b)';
+    btnC.style.boxShadow = '0 0 20px rgba(255,71,87,0.4)';
+  }
+
+  atualizarHeader();
+}
+
+function fecharQuiz(){
+  const overlay = document.getElementById('quizOverlay');
+  if(estado.aguardandoResposta || !overlay.classList.contains('show')) return;
+  overlay.classList.remove('show');
+
+  // REGRA: só avança se acertou
+  estado.casaEspecialAplicada = false;
+  estado.movimentoBonusAtivo = false;
+
+  if(estado.ultimoCorreto){
+    estado.casaDestino = Math.min(estado.casaAtual + estado.numeroSorteado, TOTAL_CASAS);
+    showToast(`✅ +${estado.numeroSorteado} casa${estado.numeroSorteado>1?'s':''}!`);
+    document.getElementById('btnRoll').disabled = true; // reabilita ao fim do movimento
+  } else {
+    showToast('❌ Não avançou! Tente na próxima rodada.');
+    document.getElementById('btnRoll').disabled = false;
+  }
+
+  estado.turnos++;
+  atualizarHeader();
+}
+
+// ══════════════════════════════════════════════════════════
+//  PAINEL DE RESULTADOS  (NOVO)
+// ══════════════════════════════════════════════════════════
+function calcularProficiencia(total, acertos){
+  if(total === 0) return { pct: 0, nivel: 'Sem dados', cor: '#7ecfff', barra: '#7ecfff' };
+  const pct = Math.round((acertos / total) * 100);
+  let nivel, cor, barra;
+  if(pct <= 25){
+    nivel = 'Abaixo do Básico'; cor = '#ff4757';
+    barra = 'linear-gradient(90deg,#ff4757,#c0392b)';
+  } else if(pct <= 50){
+    nivel = 'Básico'; cor = '#ffa502';
+    barra = 'linear-gradient(90deg,#ffa502,#e67e00)';
+  } else if(pct <= 75){
+    nivel = 'Adequado'; cor = '#f0c040';
+    barra = 'linear-gradient(90deg,#f0c040,#d4a017)';
+  } else {
+    nivel = 'Avançado'; cor = '#2ed573';
+    barra = 'linear-gradient(90deg,#2ed573,#1db954)';
+  }
+  return { pct, nivel, cor, barra };
+}
+
+function abrirResultados(){
+  const h = estado.historicoRespostas;
+  const corretas  = h.filter(r => r.acertou);
+  const erradas   = h.filter(r => !r.acertou);
+  const scroll    = document.getElementById('resultadosScroll');
+
+  // ── Lista corretas ──
+  let html = `<div class="res-section">
+    <div class="res-section-title corretas">✔ Questões Corretas (${corretas.length})</div>`;
+  if(corretas.length === 0){
+    html += `<div class="res-empty">Nenhuma questão respondida corretamente ainda.</div>`;
+  } else {
+    corretas.forEach((r, i) => {
+      const texto = r.enunciado || r.texto || '';
+      const textoTrunc = texto.length > 100 ? texto.substring(0,100)+'…' : texto;
+      html += `<div class="res-item correta">
+        <span class="res-icon">✔</span>
+        <span class="res-item-num">#${i+1}</span>
+        <span><strong>${textoTrunc}</strong><br><small style="opacity:0.7">${r.conteudo || ''} · ${r.respostaEscolhida || ''}</small></span>
+      </div>`;
+    });
+  }
+  html += `</div>`;
+
+  // ── Lista erradas ──
+  html += `<div class="res-section">
+    <div class="res-section-title incorretas">✖ Questões Incorretas (${erradas.length})</div>`;
+  if(erradas.length === 0){
+    html += `<div class="res-empty">Nenhuma questão errada até agora. Parabéns!</div>`;
+  } else {
+    erradas.forEach((r, i) => {
+      const texto = r.enunciado || r.texto || '';
+      const textoTrunc = texto.length > 100 ? texto.substring(0,100)+'…' : texto;
+      html += `<div class="res-item errada">
+        <span class="res-icon">✖</span>
+        <span class="res-item-num">#${i+1}</span>
+        <span><strong>${textoTrunc}</strong><br><small style="opacity:0.7">Sua resposta: ${r.respostaEscolhida || '—'} · Correta: ${r.respostaCorreta || '—'} · ${r.conteudo || ''}</small></span>
+      </div>`;
+    });
+  }
+  html += `</div>`;
+
+  // Botão de PDF também no painel de resultados
+  html += `<div style="text-align:center;margin-top:12px;">
+    <button class="btn-confirm" style="width:auto;padding:10px 22px;font-size:0.78rem;" onclick="gerarRelatorioPDF()">📄 GERAR RELATÓRIO INDIVIDUAL EM PDF</button>
+  </div>`;
+
+  scroll.innerHTML = html;
+
+  // ── Proficiência + resumo SOLO ──
+  const total = h.length;
+  const { pct, nivel, cor, barra } = calcularProficiencia(total, corretas.length);
+
+  // Resumo SOLO rápido (níveis das questões acertadas)
+  const soloAcertos = {};
+  corretas.forEach(r => {
+    if(r.solo){ soloAcertos[r.solo] = (soloAcertos[r.solo] || 0) + 1; }
+  });
+  const soloResumo = Object.keys(soloAcertos).length
+    ? Object.keys(soloAcertos).map(n => n + ': ' + soloAcertos[n]).join(' · ')
+    : 'Sem classificação SOLO nesta partida';
+
+  const abertas = h.filter(r => r.tipo === 'aberta');
+  const abertasOk = abertas.filter(r => r.acertou).length;
+
+  document.getElementById('proficienciaBox').innerHTML = `
+    <div class="prof-label">🎓 NÍVEL DE PROFICIÊNCIA (quantitativo)</div>
+    <div class="prof-bar-wrap">
+      <div class="prof-bar-fill" style="width:0%; background:${barra};"></div>
+    </div>
+    <div class="prof-row">
+      <div>
+        <div class="prof-nivel" style="color:${cor};">${nivel}</div>
+        <div class="prof-total">${corretas.length} acerto${corretas.length!==1?'s':''} de ${total} respondida${total!==1?'s':''}${estado.estudante.nome ? ' · ' + estado.estudante.nome.split(' ')[0] : ''}</div>
+      </div>
+      <div class="prof-pct">${pct}%</div>
+    </div>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(126,207,255,0.15);">
+      <div class="prof-label" style="margin-bottom:6px;">📊 SOLO (questões acertadas)</div>
+      <div style="font-size:0.78rem;color:#c8dcf0;line-height:1.45;">${soloResumo}</div>
+      ${abertas.length ? `<div style="font-size:0.72rem;color:rgba(160,190,220,0.7);margin-top:6px;">Respostas abertas: ${abertasOk}/${abertas.length} corretas</div>` : ''}
+    </div>
+  `;
+
+  document.getElementById('resultadosOverlay').classList.add('show');
+  // Forçar re-render da barra animada
+  setTimeout(() => {
+    const fill = document.querySelector('.prof-bar-fill');
+    if(fill){ void fill.offsetWidth; fill.style.width = pct + '%'; }
+  }, 30);
+}
+
+function fecharResultados(){
+  document.getElementById('resultadosOverlay').classList.remove('show');
+}
+
+// Fechar com ESC
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') fecharResultados();
+});
+// Fechar clicando fora do card
+document.getElementById('resultadosOverlay').addEventListener('click', function(e){
+  if(e.target === this) fecharResultados();
+});
+
+// ══════════════════════════════════════════════════════════
+//  UI HELPERS
+// ══════════════════════════════════════════════════════════
+function showToast(msg, dur=2800){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(timerToast);
+  timerToast=setTimeout(()=>t.classList.remove('show'),dur);
+}
+function atualizarHeader(){
+  // chamada a cada frame: só mexe no DOM quando algo mudou
+  const chave=[estado.acertos,estado.erros,estado.casaAtual,estado.casaDestino,estado.turnos,estado.numeroSorteado,estado.girando,estado.parando,estado.estudante.nome].join('|');
+  if(chave===chaveHeader) return;
+  chaveHeader=chave;
+  document.getElementById('hAcertos').textContent=estado.acertos;
+  document.getElementById('hErros').textContent=estado.erros;
+  document.getElementById('hCasa').textContent=estado.casaAtual;
+  document.getElementById('progressFill').style.width=((estado.casaAtual/TOTAL_CASAS)*100)+'%';
+  const dr=document.getElementById('diceResult');
+  if(estado.girando||estado.parando) dr.textContent='🎲 GIRANDO…';
+  else if(estado.casaAtual < estado.casaDestino) dr.textContent=`DADO: ${estado.numeroSorteado} — MOVENDO…`;
+  else if(estado.casaAtual > estado.casaDestino) dr.textContent=`RETORNANDO…`;
+  else dr.textContent=estado.turnos>0?`DADO: ${estado.numeroSorteado}`:'— ROLE O DADO —';
+  // Nome do estudante no logo (se houver)
+  const logo = document.querySelector('.logo');
+  if(logo && estado.estudante.nome){
+    const primeiro = estado.estudante.nome.split(' ')[0];
+    logo.title = estado.estudante.nome + (estado.estudante.turma ? ' · ' + estado.estudante.turma : '');
+  }
+}
+function mostrarVitoria(){
+  document.getElementById('wAcertos').textContent=estado.acertos;
+  document.getElementById('wErros').textContent=estado.erros;
+  document.getElementById('wTurnos').textContent=estado.turnos;
+  const p = document.querySelector('#winOverlay .win-card p');
+  if(p && estado.estudante.nome){
+    p.innerHTML = (estado.estudante.nome.split(' ')[0]) + ', você dominou o tema de Reciclagem de Baterias<br>e completou o tabuleiro!';
+  }
+  document.getElementById('winOverlay').classList.add('show');
+  document.getElementById('btnRoll').disabled=true;
+}
+
+function iniciarPartida(){
+  const nome = (document.getElementById('inputNome').value || '').trim();
+  const turma = (document.getElementById('inputTurma').value || '').trim();
+  if(!nome){
+    showToast('Por favor, informe o nome do estudante.');
+    document.getElementById('inputNome').focus();
+    return;
+  }
+  estado.estudante = { nome, turma: turma || 'Não informada' };
+  estado.inicioPartida = new Date();
+  document.getElementById('registroOverlay').classList.remove('show');
+  showToast(`Bem-vindo(a), ${nome.split(' ')[0]}! Role o dado para começar.`);
+}
+
+function resetGame(){
+  clearTimeout(timerQuiz); clearTimeout(timerVitoria);
+  document.getElementById('quizOverlay').classList.remove('show');
+  document.getElementById('winOverlay').classList.remove('show');
+  document.getElementById('resultadosOverlay').classList.remove('show');
+  Object.assign(estado,{
+    casaAtual:0,casaDestino:0,acertos:0,erros:0,turnos:0,
+    girando:false,parando:false,tempoGiro:0,
+    numeroSorteado:1,frameContador:0,
+    anguloX:0.5,anguloY:0.3,alvoX:0.5,alvoY:0.3,
+    anguloYPersonagem:0,venceu:false,particulas:[],
+    questaoAtual:null,respostaSelecionada:null,questoesUsadas:[],
+    aguardandoResposta:false,
+    historicoRespostas:[], ordemOpcoes:[], gabaritoExibido:null, ultimoCorreto:false,
+    respostaAbertaTexto:'',
+    casaEspecialAplicada:false, movimentoBonusAtivo:false,
+    // mantém estudante se quiser jogar de novo com o mesmo nome; limpa se preferir
+  });
+  document.getElementById('btnRoll').disabled=false;
+  document.getElementById('progressFill').style.width='0%';
+  document.getElementById('diceResult').textContent='— ROLE O DADO —';
+  // Volta para a tela de identificação
+  document.getElementById('registroOverlay').classList.add('show');
+  document.getElementById('inputNome').value = estado.estudante.nome || '';
+  document.getElementById('inputTurma').value = estado.estudante.turma === 'Não informada' ? '' : (estado.estudante.turma || '');
+}
+
+function iniciarGiro(){
+  if(estado.girando||estado.parando||estado.casaAtual!==estado.casaDestino||estado.aguardandoResposta) return;
+  if(estado.casaAtual>=TOTAL_CASAS) return;
+  estado.girando=true; estado.tempoGiro=60;
+  document.getElementById('btnRoll').disabled=true;
+}
+
+// ══════════════════════════════════════════════════════════
+//  STARS
+// ══════════════════════════════════════════════════════════
+(function(){
+  const bg=document.getElementById('starsBg');
+  for(let i=0;i<130;i++){
+    const s=document.createElement('div'),sz=Math.random()*2+0.4;
+    s.className='star';
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*3+1).toFixed(1)}s;opacity:${Math.random()*0.4+0.06};`;
+    bg.appendChild(s);
+  }
+})();
+
+// ══════════════════════════════════════════════════════════
+//  P5.JS SKETCH
+// ══════════════════════════════════════════════════════════
+const sketch = (p) => {
+  let dado3D, camadaPersonagem;
+  const W=980, H=520;
+  const MARGEM=88;
+  let tamCasa, offsetY;
+  const PI=Math.PI;
+
+  const PONTOS_FACE = {
+    1: [[0,0]],
+    2: [[-11,-11],[11,11]],
+    3: [[-11,-11],[0,0],[11,11]],
+    4: [[-11,-11],[11,-11],[-11,11],[11,11]],
+    5: [[-11,-11],[11,-11],[0,0],[-11,11],[11,11]],
+    6: [[-11,-9],[11,-9],[-11,0],[11,0],[-11,9],[11,9]],
+  };
+
+  const FACES_CONFIG = [
+    { faceNum:1, tx:0,   ty:0,    tz:27,  rx:0,      ry:0       },
+    { faceNum:6, tx:0,   ty:0,    tz:-27, rx:0,      ry:PI      },
+    { faceNum:2, tx:0,   ty:-27,  tz:0,   rx:-PI/2,  ry:0       },
+    { faceNum:5, tx:0,   ty:27,   tz:0,   rx: PI/2,  ry:0       },
+    { faceNum:3, tx:27,  ty:0,    tz:0,   rx:0,      ry: PI/2   },
+    { faceNum:4, tx:-27, ty:0,    tz:0,   rx:0,      ry:-PI/2   },
+  ];
+
+  p.setup = () => {
+    let cnv = p.createCanvas(W, H);
+    cnv.parent('canvasContainer');
+    dado3D           = p.createGraphics(140,140,p.WEBGL);
+    camadaPersonagem = p.createGraphics(130,140,p.WEBGL);
+    tamCasa  = (W - MARGEM*2) / COLS;
+    offsetY  = (H - tamCasa*ROWS) / 2 + 8;
+    p.textFont('Exo 2');
+    p.imageMode(p.CORNER);
+  };
+
+  p.draw = () => {
+    p.background(7,14,30);
+    for(let r=360;r>0;r-=9){ p.noStroke(); p.fill(0,50,110,p.map(r,0,360,52,0)); p.ellipse(W/2,H/2,r*2,r*1.3); }
+    p.fill(255,255,255,5); p.noStroke();
+    for(let x=22;x<W;x+=32) for(let y=22;y<H;y+=32) p.circle(x,y,1.4);
+
+    desenharTabuleiro();
+    atualizarParticulas();
+    atualizarPersonagem();
+    atualizarDado();
+    desenharPainelDado();
+    moverPersonagem();
+    atualizarHeader();
+  };
+
+  function desenharTabuleiro(){
+    const t=tamCasa;
+    p.noStroke(); p.fill(0,0,0,65); p.rect(MARGEM+5,offsetY+5,COLS*t,ROWS*t,12);
+    p.stroke(0,130,220,90); p.strokeWeight(2); p.fill(7,18,40); p.rect(MARGEM,offsetY,COLS*t,ROWS*t,10);
+
+    p.push(); p.translate(MARGEM,offsetY);
+    let n=1;
+    for(let j=0;j<ROWS;j++){
+      for(let i=0;i<COLS;i++){
+        const cn=n;
+        let cor;
+        if(cn===1)                cor=p.color(20,80,160);
+        else if(cn===TOTAL_CASAS) cor=p.color(140,100,0);
+        else if(CASAS_ESPECIAIS[cn]==='bonus')      cor=p.color(20,100,50);
+        else if(CASAS_ESPECIAIS[cn]==='penalidade') cor=p.color(110,20,40);
+        else cor=(i+j)%2===0?p.color(18,50,92):p.color(10,30,62);
+
+        if(cn===estado.casaAtual&&estado.casaAtual>0){
+          let pulse=p.map(p.sin(p.frameCount*0.13),-1,1,0,255);
+          p.stroke(240,192,64,pulse); p.strokeWeight(2.5);
+        } else { p.stroke(0,90,160,40); p.strokeWeight(0.8); }
+
+        p.fill(cor); p.rect(i*t,j*t,t,t,3);
+        p.noStroke(); p.textAlign(p.CENTER,p.CENTER);
+        if(cn===1)            { p.textSize(t*0.38); p.text('🚀',i*t+t/2,j*t+t/2+2); }
+        else if(cn===TOTAL_CASAS){ p.textSize(t*0.4); p.text('🏆',i*t+t/2,j*t+t/2+2); }
+        else if(CASAS_ESPECIAIS[cn]==='bonus')      { p.textSize(t*0.3); p.text('⭐',i*t+t/2,j*t+t/2+2); }
+        else if(CASAS_ESPECIAIS[cn]==='penalidade') { p.textSize(t*0.3); p.text('💀',i*t+t/2,j*t+t/2+2); }
+
+        p.fill(175,215,255,115); p.noStroke(); p.textSize(8); p.textStyle(p.NORMAL); p.textAlign(p.LEFT,p.TOP);
+        p.text(cn,i*t+3,j*t+3);
+        n++;
+      }
+    }
+    p.stroke(0,160,255,11); p.strokeWeight(1);
+    for(let i=0;i<=COLS;i++) p.line(i*t,0,i*t,ROWS*t);
+    for(let j=0;j<=ROWS;j++) p.line(0,j*t,COLS*t,j*t);
+    p.pop();
+  }
+
+  function atualizarPersonagem(){
+    camadaPersonagem.clear();
+    camadaPersonagem.push();
+    camadaPersonagem.ambientLight(190);
+    camadaPersonagem.directionalLight(255,255,255,0.5,1,-1);
+    camadaPersonagem.directionalLight(80,160,255,-0.5,-0.5,0.5);
+    estado.anguloYPersonagem+=0.022;
+    camadaPersonagem.rotateY(estado.anguloYPersonagem);
+    camadaPersonagem.scale(0.44);
+
+    [-18,18].forEach(ox=>{
+      camadaPersonagem.push(); camadaPersonagem.translate(ox,62,0);
+      camadaPersonagem.ambientMaterial(20,20,100); camadaPersonagem.specularMaterial(50,50,160); camadaPersonagem.shininess(80);
+      camadaPersonagem.box(22,38,20); camadaPersonagem.pop();
+    });
+    camadaPersonagem.push(); camadaPersonagem.translate(0,18,0);
+    camadaPersonagem.ambientMaterial(25,170,90); camadaPersonagem.specularMaterial(60,220,110); camadaPersonagem.shininess(130);
+    camadaPersonagem.box(68,44,38); camadaPersonagem.pop();
+    [-44,44].forEach(ox=>{
+      camadaPersonagem.push(); camadaPersonagem.translate(ox,18,0);
+      camadaPersonagem.ambientMaterial(20,20,100); camadaPersonagem.specularMaterial(50,50,160); camadaPersonagem.shininess(80);
+      camadaPersonagem.cylinder(9,40); camadaPersonagem.pop();
+    });
+    camadaPersonagem.push(); camadaPersonagem.translate(0,-14,0);
+    camadaPersonagem.ambientMaterial(190,195,210); camadaPersonagem.cylinder(8,14); camadaPersonagem.pop();
+    camadaPersonagem.push(); camadaPersonagem.translate(0,-32,0);
+    camadaPersonagem.ambientMaterial(255,135,0); camadaPersonagem.specularMaterial(255,175,50); camadaPersonagem.shininess(220);
+    camadaPersonagem.box(58,54,44); camadaPersonagem.pop();
+    [[-14,-32,25],[14,-32,25]].forEach(([x,y,z])=>{
+      camadaPersonagem.push(); camadaPersonagem.translate(x,y,z);
+      camadaPersonagem.ambientMaterial(100,210,255); camadaPersonagem.specularMaterial(200,240,255); camadaPersonagem.shininess(320);
+      camadaPersonagem.sphere(8); camadaPersonagem.pop();
+      camadaPersonagem.push(); camadaPersonagem.translate(x,y,z+7);
+      camadaPersonagem.ambientMaterial(8,8,24); camadaPersonagem.sphere(4); camadaPersonagem.pop();
+    });
+    camadaPersonagem.push(); camadaPersonagem.translate(0,-68,0);
+    camadaPersonagem.ambientMaterial(195,200,210); camadaPersonagem.cylinder(3,22); camadaPersonagem.pop();
+    let pr=180+Math.sin(Date.now()*0.006)*75;
+    camadaPersonagem.push(); camadaPersonagem.translate(0,-82,0);
+    camadaPersonagem.ambientMaterial(pr,60,60); camadaPersonagem.specularMaterial(255,80,80); camadaPersonagem.shininess(320);
+    camadaPersonagem.sphere(7); camadaPersonagem.pop();
+    camadaPersonagem.pop();
+
+    let px,py;
+    if(estado.casaAtual===0){ px=MARGEM-58; py=offsetY+(ROWS*tamCasa)/2-42; }
+    else {
+      let idx=estado.casaAtual-1;
+      px=MARGEM+(idx%COLS)*tamCasa+tamCasa/2-65;
+      py=offsetY+Math.floor(idx/COLS)*tamCasa+tamCasa/2-78;
+    }
+    p.noStroke(); p.fill(0,0,0,50); p.ellipse(px+65,py+136,52,14);
+    p.image(camadaPersonagem,px,py);
+  }
+
+  function atualizarDado(){
+    dado3D.clear();
+    dado3D.push();
+    dado3D.ambientLight(220);
+    dado3D.directionalLight(255,255,255, 0.3,0.3,-1);
+    dado3D.directionalLight(180,200,255,-0.6,-0.3, 0.3);
+    dado3D.pointLight(255,240,200, 0,-60,80);
+
+    if(estado.girando){
+      estado.anguloX += 0.28 + Math.sin(Date.now()*0.003)*0.05;
+      estado.anguloY += 0.19 + Math.cos(Date.now()*0.004)*0.04;
+      estado.tempoGiro--;
+      if(estado.tempoGiro <= 0) pararDado();
+    } else if(estado.parando){
+      let dx = estado.alvoX - estado.anguloX;
+      let dy = estado.alvoY - estado.anguloY;
+      let dist = Math.sqrt(dx*dx + dy*dy);
+      if(dist < 0.008){
+        estado.anguloX = estado.alvoX;
+        estado.anguloY = estado.alvoY;
+        estado.parando = false;
+        timerQuiz=setTimeout(()=>abrirQuiz(), 280);
+      } else {
+        let ease = 0.10;
+        estado.anguloX += dx * ease;
+        estado.anguloY += dy * ease;
+      }
+    }
+
+    dado3D.rotateX(estado.anguloX);
+    dado3D.rotateY(estado.anguloY);
+
+    dado3D.specularMaterial(255, 252, 238);
+    dado3D.shininess(220);
+    dado3D.stroke(120, 95, 10, 160);
+    dado3D.strokeWeight(0.4);
+    dado3D.box(52);
+
+    dado3D.noStroke();
+    FACES_CONFIG.forEach(fc => {
+      const pontos = PONTOS_FACE[fc.faceNum];
+      pontos.forEach(([dx, dy]) => {
+        dado3D.push();
+        dado3D.translate(fc.tx, fc.ty, fc.tz);
+        if(fc.ry !== 0) dado3D.rotateY(fc.ry);
+        if(fc.rx !== 0) dado3D.rotateX(fc.rx);
+        dado3D.translate(dx, dy, 0);
+        dado3D.ambientMaterial(18, 12, 65);
+        dado3D.sphere(4.2);
+        dado3D.pop();
+      });
+    });
+
+    dado3D.pop();
+  }
+
+  function desenharPainelDado(){
+    const px=W-154, py=H/2-112;
+    p.noFill(); p.stroke(0,140,220,45); p.strokeWeight(1.5);
+    p.rect(px-18,py-16,148,230,14);
+
+    if(estado.girando||estado.parando){
+      for(let r=6;r>0;r--){
+        p.noFill(); p.stroke(240,192,64,r*7); p.strokeWeight(r*1.4);
+        p.rect(px-7,py-7,126,126,10);
+      }
+    }
+    p.image(dado3D, px-7, py-7);
+
+    p.noStroke(); p.textAlign(p.CENTER,p.CENTER); p.textStyle(p.BOLD);
+    let isMoving = estado.girando||estado.parando;
+    p.fill(isMoving ? p.color(240,140,40) : p.color(240,192,64));
+    p.textSize(46);
+    p.text(isMoving ? '?' : estado.numeroSorteado, px+56, py+152);
+    p.fill(140,190,255,155); p.textSize(9.5); p.textStyle(p.NORMAL);
+    p.text(isMoving?'GIRANDO…':'SORTEADO', px+56, py+178);
+
+    desenharLegenda(px-14, py+193);
+  }
+
+  function desenharLegenda(x,y){
+    const itens=[
+      {c:p.color(20,80,160),'txt':'Início'},
+      {c:p.color(20,100,50),'txt':'Bônus ⭐'},
+      {c:p.color(110,20,40),'txt':'Pena 💀'},
+      {c:p.color(140,100,0),'txt':'Final 🏆'},
+    ];
+    p.textAlign(p.LEFT,p.CENTER); p.textSize(8.5); p.noStroke();
+    itens.forEach((it,i)=>{ let lx=x+(i%2)*82,ly=y+Math.floor(i/2)*16; p.fill(it.c); p.rect(lx,ly-4,8,8,2); p.fill(160,200,255,175); p.text(it.txt,lx+12,ly); });
+  }
+
+  function emitirParticula(pos){
+    for(let i=0;i<5;i++) estado.particulas.push({x:pos.x,y:pos.y,vx:p.random(-2.5,2.5),vy:p.random(-5,-0.5),life:255,cor:p.color(240,192,64,200),size:p.random(3,7)});
+  }
+  function emitirExplosao(pos,cor){
+    for(let i=0;i<26;i++){let a=p.random(p.TWO_PI),spd=p.random(2,8); estado.particulas.push({x:pos.x,y:pos.y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,life:255,cor:cor,size:p.random(4,11)});}
+  }
+  function atualizarParticulas(){
+    p.noStroke();
+    estado.particulas=estado.particulas.filter(pt=>pt.life>5);
+    estado.particulas.forEach(pt=>{
+      pt.x+=pt.vx; pt.y+=pt.vy; pt.vy+=0.16; pt.life-=5.5;
+      p.fill(p.red(pt.cor),p.green(pt.cor),p.blue(pt.cor),pt.life);
+      p.circle(pt.x,pt.y,pt.size*(pt.life/255));
+    });
+  }
+
+  function moverPersonagem(){
+    // Suporta tanto avanço quanto retorno (penalidade)
+    const indoFrente = estado.casaAtual < estado.casaDestino;
+    const indoTras   = estado.casaAtual > estado.casaDestino;
+
+    if((indoFrente || indoTras) && !estado.girando && !estado.parando){
+      estado.frameContador++;
+      if(estado.frameContador > 11){
+        if(indoFrente) estado.casaAtual++;
+        else           estado.casaAtual--;
+        estado.frameContador = 0;
+        emitirParticula(posPersonagem());
+        atualizarHeader();
+
+        if(estado.casaAtual === estado.casaDestino){
+          // Só aplica casa especial se ainda não aplicou neste movimento
+          if(!estado.casaEspecialAplicada){
+            verificarCasaEspecial();
+          }
+          // Se após verificar a casa especial o destino não mudou (ou o movimento extra já terminou)
+          if(estado.casaAtual === estado.casaDestino){
+            estado.movimentoBonusAtivo = false;
+            if(estado.casaAtual >= TOTAL_CASAS && !estado.venceu){
+              estado.casaAtual = TOTAL_CASAS;
+              estado.venceu = true;
+              timerVitoria = setTimeout(mostrarVitoria, 700);
+            } else {
+              document.getElementById('btnRoll').disabled = false;
+            }
+          }
+        }
+      }
+    }
+  }
+  function posPersonagem(){
+    if(estado.casaAtual===0) return{x:MARGEM-28,y:offsetY+ROWS*tamCasa/2};
+    let idx=estado.casaAtual-1;
+    return{x:MARGEM+(idx%COLS)*tamCasa+tamCasa/2, y:offsetY+Math.floor(idx/COLS)*tamCasa+tamCasa/2};
+  }
+  function verificarCasaEspecial(){
+    const tipo = CASAS_ESPECIAIS[estado.casaAtual];
+    if(!tipo || estado.casaEspecialAplicada) return;
+
+    estado.casaEspecialAplicada = true;
+
+    if(tipo === 'bonus'){
+      // Bônus: dobra o movimento do dado (avança mais o mesmo valor do dado)
+      const extra = estado.numeroSorteado;
+      const novaDestino = Math.min(estado.casaAtual + extra, TOTAL_CASAS);
+      if(novaDestino > estado.casaAtual){
+        estado.casaDestino = novaDestino;
+        estado.movimentoBonusAtivo = true;
+        showToast(`⭐ CASA ESTRELA! Bônus: +${extra} casas extras (dobro do dado)!`);
+        emitirExplosao(posPersonagem(), p.color(46,213,115,220));
+      } else {
+        showToast('⭐ Casa Estrela! (já no limite do tabuleiro)');
+      }
+    } else if(tipo === 'penalidade'){
+      // Penalidade: retorna a mesma quantidade de casas do dado
+      const volta = estado.numeroSorteado;
+      const novaDestino = Math.max(0, estado.casaAtual - volta);
+      if(novaDestino < estado.casaAtual){
+        estado.casaDestino = novaDestino;
+        estado.movimentoBonusAtivo = true; // reutiliza flag para manter botão desabilitado durante retorno
+        showToast(`💀 CASA CAVEIRA! Penalidade: volte ${volta} casa${volta>1?'s':''} (valor do dado)!`);
+        emitirExplosao(posPersonagem(), p.color(255,71,87,220));
+      } else {
+        showToast('💀 Casa Caveira! (já no início)');
+      }
+    }
+    // Importante: casas especiais NÃO alteram acertos/erros (pontuação pedagógica)
+    atualizarHeader();
+  }
+
+  function pararDado(){
+    estado.girando=false;
+    estado.parando=true;
+    estado.numeroSorteado = Math.floor(Math.random()*6)+1;
+
+    const alvo = FACE_ALVOS[estado.numeroSorteado];
+    const voltasX = Math.round(estado.anguloX / (2*PI));
+    const voltasY = Math.round(estado.anguloY / (2*PI));
+
+    estado.alvoX = voltasX * 2*PI + alvo.x;
+    estado.alvoY = voltasY * 2*PI + alvo.y;
+
+    while(estado.alvoX - estado.anguloX > PI)  estado.alvoX -= 2*PI;
+    while(estado.anguloX - estado.alvoX > PI)  estado.alvoX += 2*PI;
+    while(estado.alvoY - estado.anguloY > PI)  estado.alvoY -= 2*PI;
+    while(estado.anguloY - estado.alvoY > PI)  estado.alvoY += 2*PI;
+
+    atualizarHeader();
+  }
+};
+
+// ══════════════════════════════════════════════════════════
+//  RELATÓRIO PDF INDIVIDUAL
+// ══════════════════════════════════════════════════════════
+function gerarRelatorioPDF(){
+  if(typeof jspdf === 'undefined'){
+    showToast('Biblioteca de PDF não carregou. Verifique a conexão.');
+    return;
+  }
+  const { jsPDF } = jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const pageW = doc.internal.pageSize.getWidth();
+  const margin = 14;
+  let y = 16;
+
+  const h = estado.historicoRespostas;
+  const total = h.length;
+  const acertos = h.filter(r => r.acertou).length;
+  const erros = total - acertos;
+  const pct = total > 0 ? Math.round((acertos / total) * 100) : 0;
+  const nome = estado.estudante.nome || 'Estudante não identificado';
+  const turma = estado.estudante.turma || 'Não informada';
+  const dataAplic = estado.inicioPartida ? new Date(estado.inicioPartida).toLocaleString('pt-BR') : new Date().toLocaleString('pt-BR');
+  let duracao = '—';
+  if(estado.inicioPartida){
+    const seg = Math.round((Date.now() - estado.inicioPartida.getTime()) / 1000);
+    const min = Math.floor(seg / 60);
+    duracao = min + ' min ' + (seg % 60) + ' s';
+  }
+
+  // Cabeçalho
+  doc.setFillColor(13, 27, 42);
+  doc.rect(0, 0, pageW, 28, 'F');
+  doc.setTextColor(240, 192, 64);
+  doc.setFontSize(14);
+  doc.setFont('helvetica', 'bold');
+  doc.text('TABULEIRO 3D — Aventura das Baterias', margin, 12);
+  doc.setFontSize(9);
+  doc.setTextColor(126, 207, 255);
+  doc.text('Relatório Individual de Desempenho  |  Produto Educacional — Mestrado Profissional em Química', margin, 20);
+
+  y = 36;
+  doc.setTextColor(30, 30, 30);
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.text('A. Identificação', margin, y);
+  y += 7;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.text('Estudante: ' + nome, margin, y); y += 5;
+  doc.text('Turma: ' + turma, margin, y); y += 5;
+  doc.text('Data da aplicação: ' + dataAplic, margin, y); y += 5;
+  doc.text('Duração aproximada da partida: ' + duracao, margin, y); y += 5;
+  doc.text('Turnos realizados: ' + estado.turnos + '  |  Casa final: ' + estado.casaAtual + '/60', margin, y);
+  y += 10;
+
+  // Resultado geral
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text('B. Resultado Geral', margin, y);
+  y += 7;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.text('Questões respondidas: ' + total, margin, y); y += 5;
+  doc.text('Acertos: ' + acertos + '   |   Erros: ' + erros + '   |   Aproveitamento: ' + pct + '%', margin, y);
+  y += 8;
+
+  // Barra visual de desempenho
+  const barW = pageW - margin * 2;
+  doc.setDrawColor(200);
+  doc.setFillColor(240, 240, 240);
+  doc.rect(margin, y, barW, 6, 'FD');
+  const rBar = pct >= 75 ? 46 : pct >= 50 ? 240 : 255;
+  const gBar = pct >= 75 ? 213 : pct >= 50 ? 192 : 71;
+  const bBar = pct >= 75 ? 115 : pct >= 50 ? 64 : 87;
+  doc.setFillColor(rBar, gBar, bBar);
+  doc.rect(margin, y, barW * (pct / 100), 6, 'F');
+  y += 12;
+
+  // Análise por conteúdo
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text('E. Análise por Conteúdo de Eletroquímica', margin, y);
+  y += 6;
+
+  const porConteudo = {};
+  h.forEach(r => {
+    const c = r.conteudo || 'Outros';
+    if(!porConteudo[c]) porConteudo[c] = { acertos: 0, erros: 0 };
+    if(r.acertou) porConteudo[c].acertos++; else porConteudo[c].erros++;
+  });
+
+  const conteudosRows = Object.keys(porConteudo).map(c => {
+    const d = porConteudo[c];
+    const t = d.acertos + d.erros;
+    const p = t > 0 ? Math.round((d.acertos / t) * 100) : 0;
+    return [c, String(d.acertos), String(d.erros), p + '%'];
+  });
+
+  if(conteudosRows.length && typeof doc.autoTable === 'function'){
+    doc.autoTable({
+      startY: y,
+      head: [['Conteúdo', 'Acertos', 'Erros', '%']],
+      body: conteudosRows,
+      margin: { left: margin, right: margin },
+      styles: { fontSize: 8, cellPadding: 2 },
+      headStyles: { fillColor: [13, 27, 42], textColor: [240, 192, 64] },
+      alternateRowStyles: { fillColor: [245, 248, 252] }
+    });
+    y = doc.lastAutoTable.finalY + 8;
+  } else if(conteudosRows.length){
+    conteudosRows.forEach(row => {
+      doc.setFontSize(8);
+      doc.text(row.join('  |  '), margin, y);
+      y += 4;
+    });
+    y += 4;
+  } else {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.text('Nenhuma questão respondida ainda.', margin, y);
+    y += 8;
+  }
+
+  // Questões acertadas
+  if(y > 250){ doc.addPage(); y = 16; }
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(30, 30, 30);
+  doc.text('C. Questões Acertadas', margin, y);
+  y += 5;
+
+  const corretas = h.filter(r => r.acertou);
+  if(corretas.length === 0){
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.text('Nenhuma questão acertada.', margin, y);
+    y += 8;
+  } else if(typeof doc.autoTable === 'function'){
+    const rowsC = corretas.map((r, i) => [
+      String(i + 1),
+      r.enunciado.substring(0, 70) + (r.enunciado.length > 70 ? '…' : ''),
+      r.respostaEscolhida.substring(0, 40),
+      (r.conteudo || '').substring(0, 35)
+    ]);
+    doc.autoTable({
+      startY: y,
+      head: [['#', 'Enunciado (resumo)', 'Resposta selecionada', 'Conteúdo']],
+      body: rowsC,
+      margin: { left: margin, right: margin },
+      styles: { fontSize: 7, cellPadding: 1.5 },
+      headStyles: { fillColor: [30, 120, 60], textColor: 255 },
+      columnStyles: { 0: { cellWidth: 8 }, 1: { cellWidth: 80 }, 2: { cellWidth: 45 }, 3: { cellWidth: 40 } }
+    });
+    y = doc.lastAutoTable.finalY + 8;
+  }
+
+  // Questões erradas
+  if(y > 240){ doc.addPage(); y = 16; }
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text('D. Questões Erradas (atenção pedagógica)', margin, y);
+  y += 5;
+
+  const erradas = h.filter(r => !r.acertou);
+  if(erradas.length === 0){
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.text('Nenhuma questão errada. Excelente desempenho!', margin, y);
+    y += 8;
+  } else if(typeof doc.autoTable === 'function'){
+    const rowsE = erradas.map((r, i) => [
+      String(i + 1),
+      r.enunciado.substring(0, 55) + (r.enunciado.length > 55 ? '…' : ''),
+      r.respostaEscolhida.substring(0, 28),
+      r.respostaCorreta.substring(0, 28),
+      (r.conteudo || '').substring(0, 30)
+    ]);
+    doc.autoTable({
+      startY: y,
+      head: [['#', 'Enunciado', 'Escolhida', 'Correta', 'Conteúdo']],
+      body: rowsE,
+      margin: { left: margin, right: margin },
+      styles: { fontSize: 7, cellPadding: 1.5 },
+      headStyles: { fillColor: [180, 40, 50], textColor: 255 },
+      columnStyles: { 0: { cellWidth: 8 }, 1: { cellWidth: 60 }, 2: { cellWidth: 35 }, 3: { cellWidth: 35 }, 4: { cellWidth: 35 } }
+    });
+    y = doc.lastAutoTable.finalY + 8;
+  }
+
+  // Taxonomia SOLO
+  if(y > 230){ doc.addPage(); y = 16; }
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text('Classificação da Aprendizagem — Taxonomia SOLO', margin, y);
+  y += 6;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+
+  // Análise com base nas questões respondidas e níveis SOLO atribuídos
+  const comSolo = h.filter(function(r){ return r.solo; });
+  const abertas = h.filter(function(r){ return r.tipo === 'aberta'; });
+  const abertasCertas = abertas.filter(function(r){ return r.acertou; });
+  const abertasErradas = abertas.filter(function(r){ return !r.acertou; });
+
+  // Contagem por nível SOLO (apenas questões acertadas, pois erro em objetiva não permite inferir nível)
+  const niveisOrdem = ['Pré-estrutural','Uniestrutural','Multiestrutural','Relacional','Abstrato estendido'];
+  const contagemSolo = {};
+  niveisOrdem.forEach(function(n){ contagemSolo[n] = { total:0, acertos:0 }; });
+  comSolo.forEach(function(r){
+    const n = r.solo;
+    if(!contagemSolo[n]) contagemSolo[n] = { total:0, acertos:0 };
+    contagemSolo[n].total++;
+    if(r.acertou) contagemSolo[n].acertos++;
+  });
+
+  if(comSolo.length === 0){
+    doc.text('Nenhuma questão com nível SOLO associado foi respondida nesta partida.', margin, y); y += 5;
+  } else {
+    doc.text('O instrumento inclui questões com níveis SOLO pré-definidos (incluindo respostas curtas).', margin, y); y += 4.5;
+    doc.text('Questões abertas (resposta curta) respondidas: ' + abertas.length + '  |  Acertos: ' + abertasCertas.length + '  |  Erros: ' + abertasErradas.length, margin, y); y += 5;
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('Distribuição por nível SOLO (questões respondidas):', margin, y); y += 4.5;
+    doc.setFont('helvetica', 'normal');
+
+    niveisOrdem.forEach(function(n){
+      const d = contagemSolo[n];
+      if(d.total > 0){
+        doc.text('• ' + n + ': ' + d.acertos + ' acerto(s) de ' + d.total + ' questão(ões) neste nível', margin, y);
+        y += 4;
+      }
+    });
+    y += 3;
+
+    // Interpretação sintética
+    const acertosRel = (contagemSolo['Relacional'] || {acertos:0}).acertos;
+    const acertosAbs = (contagemSolo['Abstrato estendido'] || {acertos:0}).acertos;
+    const acertosMulti = (contagemSolo['Multiestrutural'] || {acertos:0}).acertos;
+    const acertosUni = (contagemSolo['Uniestrutural'] || {acertos:0}).acertos;
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('Interpretação orientadora:', margin, y); y += 4.5;
+    doc.setFont('helvetica', 'normal');
+
+    if(acertosAbs > 0){
+      doc.text('Há evidências de desempenho em nível Abstrato estendido (aplicação/generalização).', margin, y); y += 4;
+    }
+    if(acertosRel > 0){
+      doc.text('Há evidências de desempenho em nível Relacional (integração de conceitos).', margin, y); y += 4;
+    }
+    if(acertosMulti > 0 && acertosRel === 0 && acertosAbs === 0){
+      doc.text('Predominam evidências de nível Multiestrutural (vários elementos, relações ainda limitadas).', margin, y); y += 4;
+    }
+    if(acertosUni > 0 && acertosMulti === 0 && acertosRel === 0 && acertosAbs === 0){
+      doc.text('Predominam evidências de nível Uniestrutural (reconhecimento de aspectos isolados).', margin, y); y += 4;
+    }
+    if(abertasErradas.length > 0){
+      doc.text('Atenção: erros em respostas abertas podem indicar lacunas conceituais no nível correspondente.', margin, y); y += 4;
+    }
+    y += 2;
+    doc.setFontSize(7.5);
+    doc.setTextColor(80);
+    doc.text('Nota: em questões objetivas o acerto indica desempenho no nível atribuído à questão, mas não substitui', margin, y); y += 3.5;
+    doc.text('produções discursivas mais elaboradas. As respostas abertas fortalecem a evidência para a classificação SOLO.', margin, y); y += 3.5;
+    doc.setTextColor(30, 30, 30);
+    doc.setFontSize(8);
+  }
+  y += 6;
+
+  // Rubrica pedagógica
+  if(y > 220){ doc.addPage(); y = 16; }
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text('Rubrica Pedagógica — Orientações ao Professor', margin, y);
+  y += 6;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+
+  const dominios = Object.keys(porConteudo).filter(function(c){
+    const d = porConteudo[c];
+    return d.acertos >= d.erros && (d.acertos + d.erros) > 0;
+  });
+  const dificuldades = Object.keys(porConteudo).filter(function(c){
+    const d = porConteudo[c];
+    return d.erros > d.acertos;
+  });
+
+  doc.text('• Conteúdos com maior domínio: ' + (dominios.length ? dominios.join('; ') : 'Ainda não identificado.'), margin, y); y += 4.5;
+  doc.text('• Conteúdos com maior dificuldade: ' + (dificuldades.length ? dificuldades.join('; ') : 'Nenhum destaque negativo.'), margin, y); y += 4.5;
+  doc.text('• Aproveitamento geral: ' + pct + '% (' + acertos + '/' + total + ').', margin, y); y += 5;
+
+  doc.setFont('helvetica', 'bold');
+  doc.text('Sugestões de intervenção (baseadas nos erros observados):', margin, y); y += 4.5;
+  doc.setFont('helvetica', 'normal');
+  if(dificuldades.length === 0){
+    doc.text('O estudante apresentou bom equilíbrio. Pode-se propor desafios de aplicação e generalização.', margin, y); y += 4.5;
+  } else {
+    dificuldades.slice(0, 4).forEach(function(c){
+      doc.text('• Retomar ' + c + ' com exemplos concretos e relações com o cotidiano/tecnologias.', margin, y);
+      y += 4;
+    });
+  }
+  y += 4;
+  doc.text('Perguntas orientadoras: O estudante identifica os conceitos? Consegue relacioná-los? Aplica em novas situações?', margin, y);
+
+  // Rodapé
+  const totalPages = doc.internal.getNumberOfPages();
+  for(let i = 1; i <= totalPages; i++){
+    doc.setPage(i);
+    doc.setFontSize(7);
+    doc.setTextColor(120);
+    doc.text('Página ' + i + ' de ' + totalPages + '  |  Gerado automaticamente pelo Tabuleiro 3D — Aventura das Baterias', margin, 290);
+  }
+
+  const nomeArq = 'Relatorio_' + (nome || 'Estudante').replace(/\s+/g, '_').substring(0, 30) + '_' + new Date().toISOString().slice(0,10) + '.pdf';
+  doc.save(nomeArq);
+  showToast('📄 Relatório PDF gerado com sucesso!');
+}
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+const p5Ok = typeof p5 !== 'undefined';
+if(p5Ok) new p5(sketch);
+window.addEventListener('load', function(){
+  if(!p5Ok){
+    const ls = document.getElementById('loadScreen');
+    ls.querySelector('.sub').textContent = 'ERRO: não foi possível carregar o p5.js. Verifique a conexão e recarregue.';
+    ls.querySelector('.loader-bar').style.display = 'none';
+    return;
+  }
+  setTimeout(function(){
+    const ls = document.getElementById('loadScreen');
+    ls.style.opacity = '0';
+    setTimeout(function(){
+      ls.remove();
+      document.getElementById('registroOverlay').classList.add('show');
+      const inp = document.getElementById('inputNome');
+      if(inp) inp.focus();
+    }, 800);
+  }, 2200);
+});
+</script>
+</body>
+</html>
