@@ -520,6 +520,54 @@
   </div>
 </div>
 
+<!-- TELA DE REGRAS (aparece após identificação) -->
+<div id="regrasOverlay" style="position:fixed;inset:0;z-index:8900;background:rgba(2,6,16,0.92);display:none;align-items:center;justify-content:center;backdrop-filter:blur(10px);">
+  <div style="background:linear-gradient(145deg,#091c38,#05101e);border:2px solid rgba(240,192,64,0.45);border-radius:22px;padding:32px 36px;max-width:440px;width:92%;box-shadow:0 0 60px rgba(240,192,64,0.18);animation:cardIn 0.4s cubic-bezier(0.34,1.56,0.64,1);">
+    <h2 style="font-family:Orbitron,sans-serif;font-size:1.2rem;font-weight:900;background:linear-gradient(135deg,#f0c040,#ff6b35);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin-bottom:6px;">📋 COMO JOGAR</h2>
+    <p style="color:#7ecfff;font-size:0.82rem;text-align:center;margin-bottom:20px;">Regras rápidas para você começar</p>
+    
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px;">
+      <div style="display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,0.04);border-radius:12px;padding:12px 14px;">
+        <span style="font-size:1.3rem;flex-shrink:0;">1️⃣</span>
+        <div>
+          <div style="color:#e8f4ff;font-weight:600;font-size:0.9rem;">Role o dado</div>
+          <div style="color:rgba(160,190,220,0.7);font-size:0.78rem;margin-top:2px;">Clique em “Rolar Dado” para sortear quantas casas pode avançar.</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,0.04);border-radius:12px;padding:12px 14px;">
+        <span style="font-size:1.3rem;flex-shrink:0;">2️⃣</span>
+        <div>
+          <div style="color:#e8f4ff;font-weight:600;font-size:0.9rem;">Responda a pergunta</div>
+          <div style="color:rgba(160,190,220,0.7);font-size:0.78rem;margin-top:2px;">Aparece uma questão sobre baterias de lítio e eletroquímica.</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,0.04);border-radius:12px;padding:12px 14px;">
+        <span style="font-size:1.3rem;flex-shrink:0;">3️⃣</span>
+        <div>
+          <div style="color:#e8f4ff;font-weight:600;font-size:0.9rem;">Acerte para avançar</div>
+          <div style="color:rgba(160,190,220,0.7);font-size:0.78rem;margin-top:2px;"><span style="color:#2ed573;">Acertou</span> → avança as casas do dado.<br><span style="color:#ff4757;">Errou</span> → fica no mesmo lugar.</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,0.04);border-radius:12px;padding:12px 14px;">
+        <span style="font-size:1.3rem;flex-shrink:0;">4️⃣</span>
+        <div>
+          <div style="color:#e8f4ff;font-weight:600;font-size:0.9rem;">Casas especiais</div>
+          <div style="color:rgba(160,190,220,0.7);font-size:0.78rem;margin-top:2px;">⭐ <b style="color:#2ed573;">Bônus</b> — avança o dobro &nbsp;|&nbsp; 💀 <b style="color:#ff4757;">Penalidade</b> — volta casas</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,0.04);border-radius:12px;padding:12px 14px;">
+        <span style="font-size:1.3rem;flex-shrink:0;">5️⃣</span>
+        <div>
+          <div style="color:#e8f4ff;font-weight:600;font-size:0.9rem;">Objetivo</div>
+          <div style="color:rgba(160,190,220,0.7);font-size:0.78rem;margin-top:2px;">Chegue na <b style="color:#f0c040;">casa 60</b> para vencer e gerar seu relatório!</div>
+        </div>
+      </div>
+    </div>
+
+    <button onclick="fecharRegrasEComecar()" style="width:100%;font-family:Orbitron,sans-serif;font-size:0.9rem;font-weight:700;padding:14px;border:none;border-radius:30px;cursor:pointer;background:linear-gradient(135deg,#f0c040,#ff6b35);color:#0d1b2a;letter-spacing:2px;box-shadow:0 0 20px rgba(240,192,64,0.35);">ENTENDI! COMEÇAR 🚀</button>
+  </div>
+</div>
+
 <div id="winOverlay">
   <div class="win-card">
     <h2>🏆 PARABÉNS!</h2>
@@ -531,6 +579,7 @@
     </div>
     <div style="display:flex; flex-direction:column; gap:12px; margin-top:8px;">
       <button class="btn-play-again" onclick="gerarRelatorioPDF()">📄 GERAR RELATÓRIO INDIVIDUAL EM PDF</button>
+    <button class="btn-confirm" style="width:auto;padding:10px 18px;font-size:0.72rem;margin-left:8px;background:linear-gradient(135deg,#3a7bd5,#00d2ff);" onclick="gerarPDFDoUltimoSalvo()">📂 ÚLTIMO RELATÓRIO SALVO</button>
       <button class="btn-play-again" style="background:linear-gradient(135deg,#4a90d9,#2a6bb0); box-shadow:0 0 18px rgba(74,144,217,0.4);" onclick="abrirResultados()">📊 VER RESULTADOS DETALHADOS</button>
       <button class="btn-play-again" style="background:rgba(255,255,255,0.08); color:#7ecfff; border:1px solid rgba(126,207,255,0.35); box-shadow:none;" onclick="resetGame()">🎮 JOGAR NOVAMENTE</button>
     </div>
@@ -540,7 +589,94 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- MODAL QUIZ -->
-<div id="quizOverlay">
+
+  <!-- Personalização do personagem -->
+  <div id="avatarOverlay" style="position:fixed;inset:0;z-index:8500;background:rgba(2,6,16,0.9);display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px);">
+    <div style="background:linear-gradient(145deg,#091c38,#05101e);border:2px solid rgba(240,192,64,0.45);border-radius:20px;padding:22px 24px;max-width:680px;width:96%;max-height:92vh;overflow-y:auto;box-shadow:0 0 50px rgba(240,192,64,0.15);display:flex;flex-direction:column;gap:14px;">
+      <h2 style="font-family:Orbitron,sans-serif;font-size:1.05rem;background:linear-gradient(135deg,#f0c040,#ff6b35);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin:0;">Personalizar Personagem</h2>
+      
+      <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;justify-content:center;">
+        <!-- Controles -->
+        <div style="flex:1;min-width:220px;max-width:300px;">
+          <!-- Tom de pele -->
+          <div style="margin-bottom:12px;">
+            <label style="font-size:0.7rem;color:#7ecfff;letter-spacing:1px;display:block;margin-bottom:5px;">TOM DE PELE</label>
+            <div id="coresPele" style="display:flex;gap:7px;flex-wrap:wrap;">
+              <button data-parte="pele" data-rgb="255,224,189" onclick="setAvatarCor('pele',[255,224,189],this)" style="width:28px;height:28px;border-radius:50%;background:#ffe0bd;border:2px solid transparent;cursor:pointer;"></button>
+              <button data-parte="pele" data-rgb="240,200,160" onclick="setAvatarCor('pele',[240,200,160],this)" style="width:28px;height:28px;border-radius:50%;background:#f0c8a0;border:2px solid #fff;cursor:pointer;"></button>
+              <button data-parte="pele" data-rgb="210,160,110" onclick="setAvatarCor('pele',[210,160,110],this)" style="width:28px;height:28px;border-radius:50%;background:#d2a06e;border:2px solid transparent;cursor:pointer;"></button>
+              <button data-parte="pele" data-rgb="160,110,70"  onclick="setAvatarCor('pele',[160,110,70],this)"  style="width:28px;height:28px;border-radius:50%;background:#a06e46;border:2px solid transparent;cursor:pointer;"></button>
+              <button data-parte="pele" data-rgb="90,60,40"    onclick="setAvatarCor('pele',[90,60,40],this)"    style="width:28px;height:28px;border-radius:50%;background:#5a3c28;border:2px solid transparent;cursor:pointer;"></button>
+            </div>
+          </div>
+          <!-- Camiseta -->
+          <div style="margin-bottom:12px;">
+            <label style="font-size:0.7rem;color:#7ecfff;letter-spacing:1px;display:block;margin-bottom:5px;">COR DA CAMISETA</label>
+            <div id="coresCorpo" style="display:flex;gap:7px;flex-wrap:wrap;">
+              <button data-parte="corpo" data-rgb="25,170,90"   onclick="setAvatarCor('corpo',[25,170,90],this)"   style="width:28px;height:28px;border-radius:50%;background:#19aa5a;border:2px solid #fff;cursor:pointer;"></button>
+              <button data-parte="corpo" data-rgb="40,100,200"  onclick="setAvatarCor('corpo',[40,100,200],this)"  style="width:28px;height:28px;border-radius:50%;background:#2864c8;border:2px solid transparent;cursor:pointer;"></button>
+              <button data-parte="corpo" data-rgb="200,60,80"   onclick="setAvatarCor('corpo',[200,60,80],this)"   style="width:28px;height:28px;border-radius:50%;background:#c83c50;border:2px solid transparent;cursor:pointer;"></button>
+              <button data-parte="corpo" data-rgb="180,140,40"  onclick="setAvatarCor('corpo',[180,140,40],this)"  style="width:28px;height:28px;border-radius:50%;background:#b48c28;border:2px solid transparent;cursor:pointer;"></button>
+              <button data-parte="corpo" data-rgb="120,60,180"  onclick="setAvatarCor('corpo',[120,60,180],this)"  style="width:28px;height:28px;border-radius:50%;background:#783cb4;border:2px solid transparent;cursor:pointer;"></button>
+              <button data-parte="corpo" data-rgb="30,30,40"    onclick="setAvatarCor('corpo',[30,30,40],this)"    style="width:28px;height:28px;border-radius:50%;background:#1e1e28;border:2px solid transparent;cursor:pointer;"></button>
+            </div>
+          </div>
+          <!-- Calça -->
+          <div style="margin-bottom:12px;">
+            <label style="font-size:0.7rem;color:#7ecfff;letter-spacing:1px;display:block;margin-bottom:5px;">COR DA CALÇA</label>
+            <div id="coresCalca" style="display:flex;gap:7px;flex-wrap:wrap;">
+              <button data-parte="calca" data-rgb="30,40,120"  onclick="setAvatarCor('calca',[30,40,120],this)"  style="width:28px;height:28px;border-radius:50%;background:#1e2878;border:2px solid #fff;cursor:pointer;"></button>
+              <button data-parte="calca" data-rgb="40,40,50"   onclick="setAvatarCor('calca',[40,40,50],this)"   style="width:28px;height:28px;border-radius:50%;background:#282832;border:2px solid transparent;cursor:pointer;"></button>
+              <button data-parte="calca" data-rgb="20,90,60"   onclick="setAvatarCor('calca',[20,90,60],this)"   style="width:28px;height:28px;border-radius:50%;background:#145a3c;border:2px solid transparent;cursor:pointer;"></button>
+              <button data-parte="calca" data-rgb="120,50,30"  onclick="setAvatarCor('calca',[120,50,30],this)"  style="width:28px;height:28px;border-radius:50%;background:#78321e;border:2px solid transparent;cursor:pointer;"></button>
+              <button data-parte="calca" data-rgb="70,70,90"   onclick="setAvatarCor('calca',[70,70,90],this)"   style="width:28px;height:28px;border-radius:50%;background:#46465a;border:2px solid transparent;cursor:pointer;"></button>
+            </div>
+          </div>
+          <!-- Estilo da camiseta -->
+          <div style="margin-bottom:12px;">
+            <label style="font-size:0.7rem;color:#7ecfff;letter-spacing:1px;display:block;margin-bottom:5px;">ESTILO DA CAMISETA</label>
+            <button id="btnCorpo0" onclick="setEstiloCorpo(0)" style="padding:5px 12px;margin-right:5px;border-radius:14px;border:1px solid rgba(240,192,64,0.45);background:rgba(240,192,64,0.2);color:#f0c040;cursor:pointer;font-size:0.74rem;">Lisa</button>
+            <button id="btnCorpo1" onclick="setEstiloCorpo(1)" style="padding:5px 12px;border-radius:14px;border:1px solid rgba(126,207,255,0.35);background:rgba(126,207,255,0.1);color:#7ecfff;cursor:pointer;font-size:0.74rem;">Com faixa</button>
+          </div>
+          <!-- Estilo da calça -->
+          <div style="margin-bottom:12px;">
+            <label style="font-size:0.7rem;color:#7ecfff;letter-spacing:1px;display:block;margin-bottom:5px;">ESTILO DA CALÇA</label>
+            <button id="btnCalca0" onclick="setEstiloCalca(0)" style="padding:5px 12px;margin-right:5px;border-radius:14px;border:1px solid rgba(240,192,64,0.45);background:rgba(240,192,64,0.2);color:#f0c040;cursor:pointer;font-size:0.74rem;">Longa</button>
+            <button id="btnCalca1" onclick="setEstiloCalca(1)" style="padding:5px 12px;border-radius:14px;border:1px solid rgba(126,207,255,0.35);background:rgba(126,207,255,0.1);color:#7ecfff;cursor:pointer;font-size:0.74rem;">Bermuda</button>
+          </div>
+          <!-- Formato da cabeça -->
+          <div style="margin-bottom:12px;">
+            <label style="font-size:0.7rem;color:#7ecfff;letter-spacing:1px;display:block;margin-bottom:5px;">FORMATO DA CABEÇA</label>
+            <button id="btnCabecaBox" onclick="setFormatoCabeca('box')" style="padding:5px 12px;margin-right:5px;border-radius:14px;border:1px solid rgba(240,192,64,0.45);background:rgba(240,192,64,0.2);color:#f0c040;cursor:pointer;font-size:0.74rem;">Quadrada</button>
+            <button id="btnCabecaSphere" onclick="setFormatoCabeca('sphere')" style="padding:5px 12px;border-radius:14px;border:1px solid rgba(126,207,255,0.35);background:rgba(126,207,255,0.1);color:#7ecfff;cursor:pointer;font-size:0.74rem;">Redonda</button>
+          </div>
+          <!-- Chapéu -->
+          <div style="margin-bottom:6px;">
+            <label style="font-size:0.7rem;color:#7ecfff;letter-spacing:1px;display:block;margin-bottom:5px;">CHAPÉU / ACESSÓRIO</label>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button id="btnChapeu0" onclick="setEstiloChapeu(0)" style="padding:5px 10px;border-radius:14px;border:1px solid rgba(240,192,64,0.45);background:rgba(240,192,64,0.2);color:#f0c040;cursor:pointer;font-size:0.72rem;">Nenhum</button>
+              <button id="btnChapeu1" onclick="setEstiloChapeu(1)" style="padding:5px 10px;border-radius:14px;border:1px solid rgba(126,207,255,0.35);background:rgba(126,207,255,0.1);color:#7ecfff;cursor:pointer;font-size:0.72rem;">Boné</button>
+              <button id="btnChapeu2" onclick="setEstiloChapeu(2)" style="padding:5px 10px;border-radius:14px;border:1px solid rgba(126,207,255,0.35);background:rgba(126,207,255,0.1);color:#7ecfff;cursor:pointer;font-size:0.72rem;">Chapéu</button>
+              <button id="btnChapeu3" onclick="setEstiloChapeu(3)" style="padding:5px 10px;border-radius:14px;border:1px solid rgba(126,207,255,0.35);background:rgba(126,207,255,0.1);color:#7ecfff;cursor:pointer;font-size:0.72rem;">Coroa</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview 3D em tempo real -->
+        <div style="flex:0 0 210px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <div style="position:relative;width:200px;height:240px;background:radial-gradient(ellipse at 50% 70%, #0a2a4a 0%, #04101e 70%);border-radius:16px;border:1.5px solid rgba(126,207,255,0.25);overflow:hidden;box-shadow:inset 0 0 30px rgba(0,80,160,0.3);">
+            <canvas id="avatarPreviewCanvas" width="200" height="240" style="display:block;width:200px;height:240px;"></canvas>
+            <div style="position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:90px;height:14px;background:rgba(100,160,220,0.25);border-radius:50%;border:1px solid rgba(126,207,255,0.35);box-shadow:0 0 12px rgba(100,160,220,0.3);"></div>
+          </div>
+          <p style="font-size:0.65rem;color:rgba(126,207,255,0.6);margin-top:8px;letter-spacing:1px;">PREVIEW 3D EM TEMPO REAL</p>
+        </div>
+      </div>
+
+      <button onclick="fecharAvatar()" style="width:100%;font-family:Orbitron,sans-serif;font-size:0.85rem;font-weight:700;padding:12px;border:none;border-radius:30px;cursor:pointer;background:linear-gradient(135deg,#f0c040,#ff6b35);color:#0d1b2a;letter-spacing:2px;">PRONTO — VOLTAR AO JOGO</button>
+    </div>
+  </div>
+
+  <div id="quizOverlay">
   <div class="quiz-card" id="quizCard" role="dialog" aria-modal="true" aria-labelledby="qText" tabindex="-1">
     <div class="quiz-header">
       <span class="quiz-num" id="qNum">Questão 1</span>
@@ -582,6 +718,8 @@
 <div id="gameWrapper">
   <div id="gameHeader">
     <div class="logo">⚡ TABULEIRO 3D</div>
+    <button id="btnAvatar" title="Personalizar personagem" onclick="abrirAvatar()" style="margin-left:10px;background:rgba(240,192,64,0.15);border:1px solid rgba(240,192,64,0.45);color:#f0c040;border-radius:20px;padding:5px 12px;font-size:0.72rem;cursor:pointer;font-family:Exo 2,sans-serif;">🎨 Avatar</button>
+    <button id="btnMute" title="Som ligado/desligado" onclick="toggleSom()" style="margin-left:6px;background:rgba(126,207,255,0.12);border:1px solid rgba(126,207,255,0.4);color:#7ecfff;border-radius:20px;padding:5px 10px;font-size:0.72rem;cursor:pointer;">🔊</button>
     <div class="header-stats">
       <div class="stat-badge acertos">✅ ACERTOS: <span id="hAcertos">0</span></div>
       <div class="stat-badge erros">❌ ERROS: <span id="hErros">0</span></div>
@@ -602,81 +740,81 @@
 //  BANCO DE QUESTÕES
 // ══════════════════════════════════════════════════════════
 // ══════════════════════════════════════════════════════════
-//  BANCO DE QUESTÕES (atualizado)
+//  BANCO DE QUESTÕES — Revisado Taxonomia SOLO (PDF)
 // ══════════════════════════════════════════════════════════
 const QUESTOES = [
-  // ── 1. Baterias de íons de lítio e aplicações ──
-  { tipo:'mc', texto:"Qual característica das baterias de íons de lítio favoreceu sua utilização em dispositivos eletrônicos portáteis?", opcoes:["Baixa capacidade de armazenamento de energia.","Alta densidade energética e possibilidade de recarga.","Necessidade de substituição após cada utilização.","Ausência de reações químicas durante o funcionamento.","Utilização exclusiva em equipamentos industriais."], gabarito:1, conteudo:"Baterias de íons de lítio e aplicações", solo:"Uniestrutural" },
-  { tipo:'mc', texto:"Qual alternativa apresenta aplicações comuns das baterias de íons de lítio?", opcoes:["Celulares, notebooks e veículos elétricos.","Apenas motores movidos a combustão.","Somente equipamentos de geração hidrelétrica.","Exclusivamente sistemas de aquecimento a gás.","Apenas máquinas industriais de grande porte."], gabarito:0, conteudo:"Baterias de íons de lítio e aplicações", solo:"Multiestrutural" },
-  { tipo:'mc', texto:"Uma empresa pretende desenvolver um veículo elétrico com maior autonomia. Considerando o funcionamento das baterias, qual característica seria especialmente importante?", opcoes:["Menor capacidade de armazenamento de energia.","Maior densidade energética da bateria.","Aumento da massa dos componentes sem ganho energético.","Redução da capacidade de recarga.","Eliminação do circuito elétrico."], gabarito:1, conteudo:"Baterias de íons de lítio e aplicações", solo:"Relacional" },
-  { tipo:'vf', texto:"As baterias de íons de lítio são utilizadas em celulares, notebooks e veículos elétricos devido à sua capacidade de armazenar energia e fornecer eletricidade.", gabarito:0, conteudo:"Baterias de íons de lítio e aplicações", solo:"Uniestrutural" },
-  { tipo:'aberta', texto:"Qual elemento químico dá nome às baterias de íons de lítio?", respostaEsperada:["lítio","litio","lítio."], conteudo:"Baterias de íons de lítio e aplicações", solo:"Uniestrutural" },
+  // ── MÓDULO 1: BATERIAS DE ÍONS DE LÍTIO E APLICAÇÕES ──
+  { tipo:'mc', modulo:'Baterias de íons de lítio e aplicações', texto:"A evolução dos dispositivos eletrônicos portáteis, como smartphones e laptops, exigiu o desenvolvimento de fontes de energia que pudessem armazenar grande quantidade de carga em volumes e massas reduzidos. Diferente das antigas baterias de níquel-cádmio, as células modernas precisam suportar centenas de ciclos de carga e descarga sem apresentar o \"efeito memória\". Nesse cenário, as baterias de íons de lítio revolucionaram o mercado tecnológico por reunirem propriedades físico-químicas ímpares. Qual característica das baterias de íons de lítio favoreceu decisivamente sua utilização em dispositivos eletrônicos portáteis?", opcoes:["Baixa capacidade de armazenamento de energia em grandes volumes.","Alta densidade energética e elevada capacidade de recarga.","Necessidade imperativa de substituição do componente após cada utilização.","Ausência total de reações químicas de transferência de elétrons durante o uso.","Utilização exclusiva e restrita a equipamentos industriais de alta voltagem."], gabarito:1, conteudo:"Baterias de íons de lítio e aplicações", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar", justificativa:"A alta densidade energética e a capacidade de recarga são o atributo central que permite uso em dispositivos portáteis." },
+  { tipo:'mc', modulo:'Baterias de íons de lítio e aplicações', texto:"Com o avanço da eletrônica de consumo e a transição para matrizes de transporte de baixo carbono, o armazenamento eletroquímico tornou-se um pilar da sociedade moderna. Baterias recarregáveis de íons de lítio deixaram de ser exclusivas da tecnologia da informação e passaram a alimentar equipamentos de tração pesada e sistemas de armazenamento de energia limpa. Essa diversificação demonstra a versatilidade operacional dessa tecnologia em diferentes escalas de potência. Qual alternativa apresenta uma lista composta exclusivamente por aplicações comuns e consolidadas das baterias de íons de lítio?", opcoes:["Smartphones, computadores portáteis (notebooks) e veículos elétricos.","Apenas motores de combustão interna movidos a óleo diesel.","Somente turbinas de geração em usinas hidrelétricas.","Exclusivamente sistemas de aquecimento predial a gás natural.","Apenas máquinas térmicas industriais de grande porte."], gabarito:0, conteudo:"Baterias de íons de lítio e aplicações", solo:"Multiestrutural", fase:"Quantitativa", verbo:"Enumerar / Listar", justificativa:"A resposta correta reúne múltiplos exemplos reais de aplicação da mesma tecnologia." },
+  { tipo:'mc', modulo:'Baterias de íons de lítio e aplicações', texto:"Uma montadora de automóveis pretende projetar um novo veículo elétrico de passeio focado em viagens de longa distância. Durante a fase de dimensionamento da engenharia, os projetistas identificaram que o principal desafio é aumentar a distância percorrida com uma única carga (autonomia), sem elevar excessivamente o peso total do veículo, o que comprometeria sua eficiência dinâmica. Considerando os princípios de funcionamento dos acumuladores eletroquímicos, qual propriedade das baterias seria especialmente determinante para solucionar esse projeto?", opcoes:["Menor capacidade de armazenamento de energia por unidade de massa.","Maior densidade energética do sistema de baterias.","Aumento da massa dos componentes estruturais sem ganho energético.","Redução drástica da taxa e da capacidade de recarga elétrica.","Eliminação completa do circuito elétrico interno de transmissão de corrente."], gabarito:1, conteudo:"Baterias de íons de lítio e aplicações", solo:"Relacional", fase:"Qualitativa", verbo:"Relacionar / Analisar", justificativa:"Densidade energética alta permite mais autonomia sem aumentar demais o peso do veículo." },
+  { tipo:'vf', modulo:'Baterias de íons de lítio e aplicações', texto:"A mobilidade urbana contemporânea e a comunicação em rede dependem fortemente do armazenamento móvel de eletricidade. Equipamentos cotidianos, como telefones celulares, computadores portáteis e carros elétricos, utilizam baterias de íons de lítio devido à capacidade dessas células de converter energia química em energia elétrica reversivelmente, armazenando e fornecendo corrente sob demanda.", gabarito:0, conteudo:"Baterias de íons de lítio e aplicações", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar / Reconhecer", justificativa:"A afirmação descreve corretamente a função básica de armazenamento e conversão das baterias de íons de lítio." },
+  { tipo:'aberta', modulo:'Baterias de íons de lítio e aplicações', texto:"Na busca por elementos químicos com elevado potencial de oxidação e menor massa atômica, os cientistas selecionaram o metal alcalino do grupo 1 da Tabela Periódica capaz de fornecer a maior densidade de carga específica para acumuladores recarregáveis. Esse elemento metálico leve é o componente central que nomeia a tecnologia de baterias mais utilizada no planeta. Qual elemento químico dá nome às baterias de íons de lítio?", respostaEsperada:["lítio","litio","li","lítio.","litio."], conteudo:"Baterias de íons de lítio e aplicações", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar / Nomear", justificativa:"O elemento que dá nome à tecnologia é o lítio (Li)." },
 
-  // ── 2. Economia circular e sustentabilidade ──
-  { tipo:'mc', texto:"O que caracteriza a economia circular?", opcoes:["Produzir, consumir e descartar sem reaproveitamento.","Aumentar continuamente a extração de recursos naturais.","Reaproveitar materiais e prolongar o ciclo de vida dos produtos.","Substituir todos os produtos por materiais descartáveis.","Eliminar a necessidade de reciclagem."], gabarito:2, conteudo:"Economia circular e sustentabilidade", solo:"Uniestrutural" },
-  { tipo:'mc', texto:"A reciclagem de baterias de íons de lítio contribui para a sustentabilidade porque:", opcoes:["Impede completamente o consumo de energia.","Permite recuperar materiais e reduzir a necessidade de novas extrações minerais.","Aumenta a quantidade de resíduos descartados.","Elimina todas as etapas industriais de fabricação.","Torna desnecessário o desenvolvimento de novas tecnologias."], gabarito:1, conteudo:"Economia circular e sustentabilidade", solo:"Relacional" },
-  { tipo:'mc', texto:"Uma indústria passou a utilizar materiais recuperados de baterias usadas na fabricação de novas baterias. Essa iniciativa representa:", opcoes:["Economia linear, pois os materiais são descartados.","Obsolescência programada.","Economia circular, pois os materiais retornam ao ciclo produtivo.","Aumento da exploração de recursos sem reaproveitamento.","Descarte controlado sem recuperação de materiais."], gabarito:2, conteudo:"Economia circular e sustentabilidade", solo:"Abstrato estendido" },
-  { tipo:'vf', texto:"A economia circular busca reduzir o desperdício por meio do reaproveitamento, da reutilização e da reciclagem de materiais.", gabarito:0, conteudo:"Economia circular e sustentabilidade", solo:"Multiestrutural" },
-  { tipo:'aberta', texto:"Qual modelo econômico busca manter os materiais em uso pelo maior tempo possível, reduzindo o desperdício?", respostaEsperada:["economia circular","economia-circular","circular"], conteudo:"Economia circular e sustentabilidade", solo:"Uniestrutural" },
+  // ── MÓDULO 2: ECONOMIA CIRCULAR E SUSTENTABILIDADE ──
+  { tipo:'mc', modulo:'Economia circular e sustentabilidade', texto:"O modelo de produção industrial tradicional fundou-se na lógica linear de extrair matérias-primas da natureza, manufaturar produtos, consumi-los e descartar os rejeitos no meio ambiente. Contudo, a iminente escassez de metais críticos e o acúmulo global de resíduos sólidos tornaram esse padrão insustentável. Em contrapartida, surgem novos arranjos produtivos desenhados para eliminar o desperdício desde a concepção. O que caracteriza fundamentalmente o modelo de Economia Circular?", opcoes:["Extrair matérias-primas, produzir mercadorias e descartar os resíduos sem qualquer tipo de reaproveitamento.","Aumentar exponencial e continuamente a taxa de extração de recursos minerais não renováveis.","Reaproveitar materiais em ciclos contínuos e prolongar a vida útil dos produtos na cadeia produtiva.","Substituir todos os bens duráveis por artefatos descartáveis de uso único.","Eliminar a necessidade de processos industriais de triagem e reciclagem de resíduos."], gabarito:2, conteudo:"Economia circular e sustentabilidade", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar", justificativa:"Economia Circular se define pelo reaproveitamento e pela manutenção dos materiais em uso." },
+  { tipo:'mc', modulo:'Economia circular e sustentabilidade', texto:"A expansão da frota de veículos elétricos prevê a produção de milhões de toneladas de baterias nas próximas décadas. A mineração primária de metais como cobalto, níquel e lítio gera severos impactos socioambientais nas regiões de extração, incluindo alto consumo de água e degradação de ecossistemas. Nesse contexto, a implementação da reciclagem de baterias no fim de sua vida útil torna-se uma prioridade estratégica. A reciclagem de baterias de íons de lítio contribui diretamente para a sustentabilidade ambiental porque:", opcoes:["Impede completamente o consumo de energia elétrica nas plantas industriais.","Permite recuperar metais de alto valor e reduz a necessidade de novas extrações minerárias.","Aumenta o volume total de resíduos perigosos destinados a aterros sanitários.","Elimina a necessidade de etapas de fabricação e montagem nas indústrias.","Torna desnecessária a pesquisa de novas tecnologias de armazenamento de energia."], gabarito:1, conteudo:"Economia circular e sustentabilidade", solo:"Relacional", fase:"Qualitativa", verbo:"Relacionar / Explicar causas", justificativa:"Recuperar metais da reciclagem diminui a demanda por mineração primária e seus impactos." },
+  { tipo:'mc', modulo:'Economia circular e sustentabilidade', texto:"Uma fábrica de baterias automotivas reestruturou seu processo fabril para operar em circuito fechado (closed-loop). A empresa passou a recolher baterias usadas do mercado, extrair os sais de lítio e cobalto através de processos hidrometalúrgicos e reinserir esses compostos purificados como matéria-prima na produção de novas células zero-quilômetro. Essa iniciativa industrial representa uma aplicação prática de qual modelo?", opcoes:["Economia linear, pois os insumos são descartados após a primeira vida útil.","Obsolescência programada planejada para acelerar o descarte de componentes.","Economia circular, pois os materiais recuperados retornam ao ciclo produtivo valorizados.","Extrativismo predatório focado na ampliação da exploração minerária primária.","Descarte controlado em aterros industriais sem recuperação de substâncias."], gabarito:2, conteudo:"Economia circular e sustentabilidade", solo:"Relacional", fase:"Qualitativa", verbo:"Analisar / Classificar caso", justificativa:"Reinserir materiais recuperados no ciclo produtivo é a essência da economia circular." },
+  { tipo:'vf', modulo:'Economia circular e sustentabilidade', texto:"A transição para padrões sustentáveis de produção exige repensar a gestão de resíduos em todas as etapas da cadeia de suprimentos. A Economia Circular contrapõe-se ao descarte prematuro ao estruturar ações integradas que buscam minimizar a geração de rejeitos e maximizar a eficiência dos recursos. A Economia Circular busca reduzir o desperdício por meio do reaproveitamento, da reutilização e da reciclagem de materiais.", gabarito:0, conteudo:"Economia circular e sustentabilidade", solo:"Multiestrutural", fase:"Quantitativa", verbo:"Descrever / Enumerar", justificativa:"A afirmação lista corretamente os pilares operacionais da economia circular." },
+  { tipo:'aberta', modulo:'Economia circular e sustentabilidade', texto:"Frente ao esgotamento de matérias-primas virgens, governos e empresas vêm adotando diretrizes econômicas focadas no eco-design e na logística reversa. Esse modelo produtivo propõe que bens e insumos sejam mantidos em circulação pelo maior tempo possível, reintroduzindo resíduos como recursos em novas cadeias de valor e zerando o descarte em aterros. Qual modelo econômico busca manter os materiais em uso contínuo pelo maior tempo possível, reduzindo o desperdício?", respostaEsperada:["economia circular","economia-circular","circular"], conteudo:"Economia circular e sustentabilidade", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar / Nomear", justificativa:"O modelo descrito é a Economia Circular." },
 
-  // ── 3. Impactos ambientais do descarte ──
-  { tipo:'mc', texto:"O descarte inadequado de baterias de íons de lítio pode provocar:", opcoes:["Contaminação do solo e da água.","Aumento natural da fertilidade do solo.","Produção espontânea de água potável.","Redução de todos os resíduos industriais.","Neutralização de substâncias tóxicas."], gabarito:0, conteudo:"Impactos ambientais do descarte", solo:"Uniestrutural" },
-  { tipo:'mc', texto:"Por que o descarte de baterias de íons de lítio no lixo comum pode representar um risco de incêndio?", opcoes:["Porque a bateria contém apenas água.","Porque danos físicos podem provocar curtos-circuitos e reações que levam ao superaquecimento.","Porque o plástico da carcaça sempre entra em combustão espontânea.","Porque o lítio transforma o oxigênio em combustível.","Porque a bateria deixa de apresentar energia após o uso."], gabarito:1, conteudo:"Impactos ambientais do descarte", solo:"Relacional" },
-  { tipo:'mc', texto:"Uma comunidade identificou o descarte frequente de baterias em um terreno próximo a um córrego. Qual medida seria mais adequada para reduzir os riscos ambientais?", opcoes:["Enterrar as baterias em maior profundidade.","Queimar os materiais para diminuir o volume dos resíduos.","Encaminhar as baterias para pontos de coleta e sistemas adequados de reciclagem.","Descartar as baterias diretamente no córrego.","Misturar as baterias ao lixo orgânico."], gabarito:2, conteudo:"Impactos ambientais do descarte", solo:"Abstrato estendido" },
-  { tipo:'vf', texto:"Uma bateria danificada pode apresentar riscos ambientais e de segurança, mesmo quando já não é utilizada em um equipamento eletrônico.", gabarito:0, conteudo:"Impactos ambientais do descarte", solo:"Uniestrutural" },
-  { tipo:'aberta', texto:"Qual recurso natural pode ser contaminado pelo descarte inadequado de baterias, atingindo também os aquíferos?", respostaEsperada:["solo","o solo","água","agua","o solo e a água","solo e água"], conteudo:"Impactos ambientais do descarte", solo:"Uniestrutural" },
+  // ── MÓDULO 3: IMPACTOS AMBIENTAIS DO DESCARTE ──
+  { tipo:'mc', modulo:'Impactos ambientais do descarte', texto:"Baterias de íons de lítio contêm em sua estrutura interna metais pesados e de transição (como cobalto, níquel e manganês), além de eletrólitos compostos por sais orgânicos fluorados altamente reativos. Quando esses dispositivos são jogados inadequadamente em lixões a céu aberto ou aterros sanitários comuns, as carcaças sofrem corrosão e rompem-se com o tempo. Qual impacto ambiental direto o descarte inadequado dessas baterias provoca no ecossistema local?", opcoes:["Contaminação tóxica do solo e dos lençóis freáticos por metais e substâncias químicas.","Aumento natural e benéfico da fertilidade orgânica e agrícola do solo.","Produção espontânea e purificada de água potável própria para consumo.","Redução expressiva de todos os resíduos sólidos industriais da região.","Neutralização completa e espontânea de substâncias ácidas presentes no meio."], gabarito:0, conteudo:"Impactos ambientais do descarte", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar", justificativa:"O descarte inadequado libera metais e compostos tóxicos que contaminam solo e água." },
+  { tipo:'mc', modulo:'Impactos ambientais do descarte', texto:"Relatórios de órgãos de limpeza urbana alertam para o aumento na frequência de incêndios em caminhões de coleta e usinas de triagem de lixo doméstico. A investigação dos sinistros apontou que a presença de baterias de íons de lítio descartadas incorretamente no lixo comum é a principal causa dessas ocorrências. Por que a destinação de baterias de lítio ao lixo comum representa um elevado risco de incêndio?", opcoes:["Porque a estrutura interna da bateria contém apenas água pura e oxigênio comprimido.","Porque choques mecânicos e esmagamentos provocam curtos-circuitos internos que desencadeiam reações térmicas descontroladas.","Porque o revestimento plástico externo de todas as baterias entra em combustão espontânea em contato com o ar.","Porque o lítio metálico transforma imediatamente todo o oxigênio atmosférico em combustível líquido.","Porque a bateria perde completamente sua carga elétrica assim que é desconectada do aparelho."], gabarito:1, conteudo:"Impactos ambientais do descarte", solo:"Relacional", fase:"Qualitativa", verbo:"Explicar causas / Relacionar", justificativa:"Dano mecânico rompe o separador, gera curto-circuito e pode levar à fuga térmica e incêndio." },
+  { tipo:'mc', modulo:'Impactos ambientais do descarte', texto:"Em uma vistoria ambiental, fiscais de uma prefeitura constataram que moradores de um bairro descartavam frequentemente baterias usadas de celulares e ferramentas em um terreno baldio adjacente a um córrego comunitário. Temendo a contaminação da água consumida por animais e vilas ribeirinhas, a associação de moradores reuniu-se para definir uma solução emergencial e definitiva. Considerando a gestão integrada de resíduos perigosos, qual medida tomada pela comunidade seria a mais adequada para mitigar os riscos ambientais?", opcoes:["Enterrar as baterias em maior profundidade no próprio terreno baldio para ocultar o material.","Queimar periodicamente os resíduos ao ar livre para reduzir o volume físico acumulado.","Implantar um ponto de entrega voluntária (PEV) e encaminhar os itens à logística reversa e reciclagem especializada.","Lançar as baterias diretamente no leito do córrego para que a correnteza as transporte para longe.","Misturar o lixo eletroeletrônico ao lixo orgânico doméstico para aceleração da decomposição."], gabarito:2, conteudo:"Impactos ambientais do descarte", solo:"Abstrato estendido", fase:"Qualitativa", verbo:"Propor soluções / Avaliar intervenções", justificativa:"A solução adequada é a coleta seletiva e o envio para reciclagem especializada (logística reversa)." },
+  { tipo:'vf', modulo:'Impactos ambientais do descarte', texto:"Muitos usuários acreditam que uma bateria que não consegue mais ligar um celular está totalmente \"morta\" e inerte. No entanto, mesmo ao fim de sua vida útil operacional, a célula conserva uma quantidade significativa de energia residual (stranded energy) e químicos reativos em seu interior. Uma bateria danificada ou descartada pode apresentar graves riscos ambientais e de segurança (como curtos-circuitos e vazamentos), mesmo quando já não possui carga suficiente para fazer funcionar um equipamento.", gabarito:0, conteudo:"Impactos ambientais do descarte", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Reconhecer / Identificar", justificativa:"Mesmo sem carga útil para o aparelho, a bateria ainda pode representar risco de curto e vazamento." },
+  { tipo:'aberta', modulo:'Impactos ambientais do descarte', texto:"A infiltração de chorume enriquecido com sais de metais pesados é uma das piores consequências do descarte ilegal de e-lixo. Ao penetrar nas camadas superficiais da crosta terrestre, os poluentes solúveis migram verticalmente até atingir os reservatórios subterrâneos de água doce (aquíferos), comprometendo o abastecimento de poços por décadas. Qual recurso natural terrestre sofre contaminação direta pelo descarte inadequado de baterias, servindo de via para a poluição das águas subterrâneas?", respostaEsperada:["solo","o solo","litosfera","camada do solo"], conteudo:"Impactos ambientais do descarte", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar", justificativa:"O solo é o compartimento ambiental diretamente contaminado e que leva a poluição aos aquíferos." },
 
-  // ── 4. Conceitos básicos de eletroquímica (oxirredução) ──
-  { tipo:'mc', texto:"Em uma reação de oxidação, uma espécie química:", opcoes:["Recebe elétrons.","Perde elétrons.","Não sofre alteração eletrônica.","Recebe prótons obrigatoriamente.","Transforma-se necessariamente em gás."], gabarito:1, conteudo:"Conceitos básicos de eletroquímica (oxirredução)", solo:"Uniestrutural" },
-  { tipo:'mc', texto:"Em uma reação de oxirredução, a redução corresponde ao processo em que uma espécie química:", opcoes:["Perde elétrons.","Recebe elétrons.","Perde todos os seus átomos.","Libera exclusivamente energia térmica.","Deixa de participar da reação."], gabarito:1, conteudo:"Conceitos básicos de eletroquímica (oxirredução)", solo:"Uniestrutural" },
-  { tipo:'mc', texto:"Durante uma reação de oxirredução, uma espécie perde elétrons e outra recebe esses elétrons. Isso significa que:", opcoes:["Oxidação e redução ocorrem de maneira independente.","Ocorre transferência de elétrons entre espécies químicas.","Os elétrons são destruídos durante a reação.","Apenas uma espécie química participa do processo.","A reação não envolve transformações químicas."], gabarito:1, conteudo:"Conceitos básicos de eletroquímica (oxirredução)", solo:"Relacional" },
-  { tipo:'vf', texto:"Oxidação e redução são processos que ocorrem simultaneamente em uma reação de oxirredução.", gabarito:0, conteudo:"Conceitos básicos de eletroquímica (oxirredução)", solo:"Relacional" },
-  { tipo:'aberta', texto:"Como é chamado o processo químico em que uma espécie perde elétrons?", respostaEsperada:["oxidação","oxidacao","oxidação."], conteudo:"Conceitos básicos de eletroquímica (oxirredução)", solo:"Uniestrutural" },
+  // ── MÓDULO 4: OXIRREDUÇÃO ──
+  { tipo:'mc', modulo:'Conceitos básicos de eletroquímica (oxirredução)', texto:"As transformações eletroquímicas que ocorrem no interior de pilhas e acumuladores são baseadas em reações espontâneas de transferência de elétrons entre espécies químicas. Para que haja fluxo de corrente no circuito elétrico, é necessário que uma das espécies do par redox ceda carga negativa enquanto a outra a receba. Em uma reação eletroquímica, o processo de oxidação caracteriza-se quando uma espécie química:", opcoes:["Recebe elétrons em sua estrutura atômica.","Perde elétrons, aumentando seu número de oxidação (Nox).","Mantém seu número de elétrons inalterado.","Recebe obrigatoriamente prótons do núcleo vizinho.","Transforma-se necessariamente em um gás nobre."], gabarito:1, conteudo:"Conceitos básicos de eletroquímica (oxirredução)", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar / Definir", justificativa:"Oxidação é a perda de elétrons, com aumento do Nox." },
+  { tipo:'mc', modulo:'Conceitos básicos de eletroquímica (oxirredução)', texto:"O funcionamento de qualquer célula galvânica exige a complementaridade entre dois semiprocessos eletrônicos simultâneos. Enquanto no anodo ocorre a liberação de elétrons para o circuito elétrico, no catodo ocorre a reação inversa, na qual íons ou moléculas capturam essas cargas negativas que chegam. Em uma reação de oxirredução, o semiprocesso de redução corresponde à etapa em que uma espécie química:", opcoes:["Perde elétrons para o meio externo.","Recebe elétrons, reduzindo seu número de oxidação (Nox).","Perde todos os seus prótons e nêutrons.","Libera exclusivamente energia luminosa e térmica.","Deixa de fazer parte da equação química balanceada."], gabarito:1, conteudo:"Conceitos básicos de eletroquímica (oxirredução)", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar / Definir", justificativa:"Redução é o ganho de elétrons, com diminuição do Nox." },
+  { tipo:'mc', modulo:'Conceitos básicos de eletroquímica (oxirredução)', texto:"Nas baterias de íons de lítio em fase de descarga, átomos de lítio intercalados na matriz de grafite do anodo oxidam-se, liberando elétrons para o circuito do aparelho. Simultaneamente, no catodo composto por óxido metálico, íons de transição capturam esses mesmos elétrons vindos do circuito externo, reduzindo-se. A análise desse mecanismo global demonstra que as reações de oxidação e redução ocorrem de forma combinada. Isso significa que:", opcoes:["Oxidação e redução são fenômenos isolados que ocorrem sem qualquer conexão elétrica.","Ocorre uma transferência efetiva de elétrons da espécie oxidada para a espécie reduzida.","Os elétrons são destruídos e convertidos em massa durante o processo eletroquímico.","Apenas uma única espécie química participa de todo o processo de carga e descarga.","A geração de eletricidade nas baterias ocorre sem haver qualquer transformação química dos materiais."], gabarito:1, conteudo:"Conceitos básicos de eletroquímica (oxirredução)", solo:"Relacional", fase:"Qualitativa", verbo:"Relacionar / Integrar conceitos", justificativa:"Oxidação e redução formam um sistema integrado de transferência de elétrons." },
+  { tipo:'vf', modulo:'Conceitos básicos de eletroquímica (oxirredução)', texto:"Para que uma pilha eletroquímica mantenha a neutralidade de carga e gere corrente elétrica contínua, é fisicamente impossível que uma reação de oxidação ocorra isoladamente sem que haja uma reação de redução correspondente na outra extremidade do sistema. Oxidação e redução são processos estequiometricamente interdependentes que ocorrem simultaneamente em uma reação de oxirredução.", gabarito:0, conteudo:"Conceitos básicos de eletroquímica (oxirredução)", solo:"Relacional", fase:"Qualitativa", verbo:"Compreender conexões / Relacionar", justificativa:"Oxidação e redução são processos interdependentes e simultâneos." },
+  { tipo:'aberta', modulo:'Conceitos básicos de eletroquímica (oxirredução)', texto:"Durante a descarga de um acumulador, o eletrodo negativo sofre um processo eletroquímico no qual átomos neutros cedem elétrons para o circuito externo, transformando-se em cátions positivos que migram para o eletrólito. Como é chamado na química o semiprocesso em que uma espécie cede elétrons e aumenta seu número de oxidação?", respostaEsperada:["oxidação","oxidacao"], conteudo:"Conceitos básicos de eletroquímica (oxirredução)", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar / Nomear", justificativa:"O processo de perda de elétrons chama-se oxidação." },
 
-  // ── 5. Processos de reciclagem (desmontagem) ──
-  { tipo:'mc', texto:"Qual é o principal objetivo da desmontagem de uma bateria durante o processo de reciclagem?", opcoes:["Aumentar sua capacidade energética.","Separar os componentes para facilitar as etapas posteriores de recuperação.","Transformar todos os materiais em uma única substância.","Produzir energia elétrica para a indústria.","Eliminar completamente os metais presentes."], gabarito:1, conteudo:"Processos de reciclagem (desmontagem)", solo:"Uniestrutural" },
-  { tipo:'mc', texto:"Por que a desmontagem deve ser realizada com procedimentos de segurança específicos?", opcoes:["Porque todas as baterias são compostas apenas por materiais inertes.","Porque podem existir energia residual, eletrólitos e componentes que oferecem riscos.","Porque a desmontagem transforma o lítio em água.","Porque o processo não apresenta riscos químicos ou elétricos.","Porque os componentes internos não podem ser separados."], gabarito:1, conteudo:"Processos de reciclagem (desmontagem)", solo:"Relacional" },
-  { tipo:'mc', texto:"Uma unidade de reciclagem recebe baterias usadas e precisa recuperar diferentes materiais. Qual sequência representa uma organização geral adequada do processo?", opcoes:["Desmontagem, separação dos componentes e etapas de recuperação dos materiais.","Descarte no solo, queima e armazenamento.","Mistura de todos os componentes e descarte final.","Lavagem, descarte e incineração obrigatória.","Trituração sem qualquer controle e liberação dos resíduos no ambiente."], gabarito:0, conteudo:"Processos de reciclagem (desmontagem)", solo:"Multiestrutural" },
-  { tipo:'vf', texto:"A desmontagem permite separar partes da bateria e facilita a recuperação dos materiais presentes em seus componentes.", gabarito:0, conteudo:"Processos de reciclagem (desmontagem)", solo:"Relacional" },
-  { tipo:'aberta', texto:"Qual etapa da reciclagem consiste em separar fisicamente os componentes da bateria?", respostaEsperada:["desmontagem","desmontagem e separação mecânica","separação mecânica","desmontagem e separacao mecanica"], conteudo:"Processos de reciclagem (desmontagem)", solo:"Uniestrutural" },
+  // ── MÓDULO 5: DESMONTAGEM ──
+  { tipo:'mc', modulo:'Processos de reciclagem (desmontagem)', texto:"O processo industrial de reciclagem de baterias de íons de lítio começa na etapa de pré-tratamento físico. Baterias exauridas vindas de pontos de coleta apresentam diferentes formatos (cilíndricas, prismáticas, pouch) e são envolvidas por módulos plásticos, cabos de cobre e estruturas de alumínio. Qual é o principal objetivo da etapa de desmontagem mecânica inicial no processo de reciclagem?", opcoes:["Aumentar a capacidade de carga elétrica residual das células antigas.","Separar fisicamente os componentes para facilitar as etapas posteriores de purificação e recuperação química.","Fundir e transformar todos os plásticos e metais em uma única liga metálica homogênea.","Gerar energia elétrica direta para o abastecimento da rede pública da cidade."], gabarito:1, conteudo:"Processos de reciclagem (desmontagem)", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar", justificativa:"A desmontagem separa componentes para facilitar as etapas químicas posteriores." },
+  { tipo:'mc', modulo:'Processos de reciclagem (desmontagem)', texto:"Diferente da reciclagem de sucata ferrosa comum, o desmonte de pacotes de baterias de veículos elétricos (packs) não pode ser feito por trituração direta e descontrolada. As baterias contêm energia residual em alta voltagem (até 800V), eletrólitos com solventes orgânicos inflamáveis e sais de flúor que liberam gases tóxicos se expostos à umidade. Por que a desmontagem industrial de baterias exige protocolos e procedimentos de segurança altamente específicos?", opcoes:["Porque todas as baterias usadas são compostas exclusivamente por substâncias quimicamente inertes e atóxicas.","Porque a presença de carga elétrica residual, solventes voláteis e substâncias reativas oferece sérios riscos de choque, incêndio e contaminação.","Porque o procedimento de abertura manual transforma instantaneamente o elemento lítio em água pura.","Porque os componentes de plástico e cobre não podem ser separados por nenhum método físico existente."], gabarito:1, conteudo:"Processos de reciclagem (desmontagem)", solo:"Relacional", fase:"Qualitativa", verbo:"Explicar causas / Relacionar", justificativa:"Carga residual, solventes inflamáveis e compostos tóxicos exigem protocolos rígidos de segurança." },
+  { tipo:'mc', modulo:'Processos de reciclagem (desmontagem)', texto:"Uma mineradora urbana projetou uma nova planta industrial para processar baterias exauridas de notebooks e celulares. O engenheiro responsável precisa definir o fluxograma operacional que maximize a taxa de recuperação do cobalto e níquel presentes na fração fina chamada massa negra (black mass). Qual sequência representa a organização técnica geral mais adequada do processo de reciclagem?", opcoes:["Descarregamento elétrico/passivação, desmontagem mecânica, separação dos componentes e etapas de recuperação hidrometalúrgica dos metais.","Disposição direta no solo, queima a céu aberto e armazenamento dos rejeitos resultantes.","Trituração de unidades carregadas, mistura com lixo doméstico e descarte em corpos hídricos.","Lavagem superficial com água potável, descarte mecânico em aterros e incineração total dos metais."], gabarito:0, conteudo:"Processos de reciclagem (desmontagem)", solo:"Multiestrutural", fase:"Quantitativa", verbo:"Enumerar / Sequenciar", justificativa:"A sequência correta começa pela segurança elétrica, passa pela separação física e chega à recuperação química." },
+  { tipo:'vf', modulo:'Processos de reciclagem (desmontagem)', texto:"Na reciclagem hidrometalúrgica moderna, a eficiência da extração de sais de cobalto purificados depende criticamente da pureza do material que entra nos reatores químicos. A etapa de desmontagem prévia permite segregar materiais como carcaças de alumínio, circuitos impressos e envoltórios plásticos, facilitando e barateando a recuperação dos metais valiosos do catodo nas etapas subsequentes.", gabarito:0, conteudo:"Processos de reciclagem (desmontagem)", solo:"Relacional", fase:"Qualitativa", verbo:"Relacionar / Analisar impacto", justificativa:"A separação física prévia melhora a eficiência e reduz custos das etapas químicas." },
+  { tipo:'aberta', modulo:'Processos de reciclagem (desmontagem)', texto:"No fluxograma de tratamento de resíduos eletroeletrônicos, existe uma etapa fundamental que consiste no desmantelamento manual ou robotizado dos módulos de baterias para o isolamento dos eletrodos, coletores de corrente (folhas de Cu e Al) e invólucros externos. Como é chamada essa etapa inicial em que ocorre a separação física dos componentes estruturais da bateria?", respostaEsperada:["desmontagem","separação mecânica","triagem física","desmontagem mecânica"], conteudo:"Processos de reciclagem (desmontagem)", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar / Nomear", justificativa:"A etapa de separação física inicial chama-se desmontagem (ou separação mecânica)." },
 
-  // ── 6. Segurança no manuseio e reciclagem ──
-  { tipo:'mc', texto:"Qual atitude é adequada ao encontrar uma bateria de íons de lítio danificada?", opcoes:["Perfurá-la para verificar seu interior.","Aquecê-la para eliminar a carga residual.","Evitar o contato direto e encaminhá-la a profissionais ou pontos especializados.","Colocá-la junto aos resíduos orgânicos.","Desmontá-la sem equipamentos de proteção."], gabarito:2, conteudo:"Segurança no manuseio e reciclagem", solo:"Abstrato estendido" },
-  { tipo:'mc', texto:"Qual é a finalidade do uso de equipamentos de proteção individual durante atividades de reciclagem?", opcoes:["Aumentar a velocidade das reações químicas.","Reduzir a exposição dos trabalhadores a riscos físicos, químicos e mecânicos.","Substituir os procedimentos de segurança.","Eliminar a necessidade de treinamento.","Impedir a separação dos componentes."], gabarito:1, conteudo:"Segurança no manuseio e reciclagem", solo:"Uniestrutural" },
-  { tipo:'mc', texto:"Durante o armazenamento de baterias usadas, uma empresa percebe que algumas unidades estão danificadas. Qual procedimento é mais adequado?", opcoes:["Armazená-las junto a materiais inflamáveis.","Empilhá-las sem controle.","Segregar as unidades danificadas e seguir procedimentos técnicos específicos de segurança.","Perfurar as unidades para evitar explosões.","Descartá-las em recipientes com resíduos comuns."], gabarito:2, conteudo:"Segurança no manuseio e reciclagem", solo:"Relacional" },
-  { tipo:'vf', texto:"Baterias de íons de lítio podem apresentar riscos de incêndio quando são perfuradas, esmagadas ou submetidas a condições inadequadas.", gabarito:0, conteudo:"Segurança no manuseio e reciclagem", solo:"Relacional" },
-  { tipo:'aberta', texto:"Qual equipamento de proteção individual é utilizado para proteger as mãos durante atividades de manuseio?", respostaEsperada:["luvas","luva","luvas de proteção"], conteudo:"Segurança no manuseio e reciclagem", solo:"Uniestrutural" },
+  // ── MÓDULO 6: SEGURANÇA ──
+  { tipo:'mc', modulo:'Segurança no manuseio e reciclagem', texto:"Um técnico de manutenção em eletrônica recebeu um smartphone cuja bateria de íons de lítio apresentava um severo inchaço volumétrico, deformando a carcaça do aparelho. O inchaço indica decomposição do eletrólito com geração de gases inflamáveis aprisionados sob alta pressão no interior da célula. Considerando as normas internacionais de biossegurança e prevenção de acidentes, qual atitude técnica é a mais adequada ao manusear essa bateria danificada?", opcoes:["Perfurar o invólucro estufado com um objeto pontiagudo para liberar a pressão dos gases.","Aquecer a bateria em uma estufa para evaporar a carga elétrica residual.","Evitar deformações mecânicas, isolar a bateria em recipiente ignífugo e encaminhá-la a especialistas.","Descarta-la imediatamente na lixeira de resíduos orgânicos recicláveis do estabelecimento."], gabarito:2, conteudo:"Segurança no manuseio e reciclagem", solo:"Abstrato estendido", fase:"Qualitativa", verbo:"Avaliar conduta / Propor procedimento de segurança", justificativa:"A conduta correta é isolar com segurança e encaminhar a especialistas, sem perfurar ou aquecer." },
+  { tipo:'mc', modulo:'Segurança no manuseio e reciclagem', texto:"A amostragem do ar e a auditoria de trabalho em usinas de reciclagem de baterias exigem rigoroso controle de exposição ocupacional. Os operadores atuam em ambientes onde há riscos de projeção de aerossóis ácidos, vapores orgânicos, poeira de metais pesados e arcos elétricos acidentais durante a desmontagem dos módulos. Qual é a finalidade precípua do fornecimento e uso obrigatório de Equipamentos de Proteção Individual (EPIs) adequados nessas atividades?", opcoes:["Aumentar a velocidade cinética das reações de lixiviação química nos tanques.","Reduzir a exposição dos trabalhadores aos riscos físicos, químicos e elétricos inerentes ao processo.","Eliminar completamente a necessidade de instalar sistemas de exaustão industrial na fábrica.","Substituir os treinamentos operacionais e os procedimentos operacionais padrão (POPs)."], gabarito:1, conteudo:"Segurança no manuseio e reciclagem", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar", justificativa:"EPIs servem para reduzir a exposição dos trabalhadores aos riscos do processo." },
+  { tipo:'mc', modulo:'Segurança no manuseio e reciclagem', texto:"O gerente de logística de uma usina de reciclagem constatou que um lote de baterias de lítio recebido via transportadora continha unidades esmagadas e com vazamento visível de eletrólito líquido. Sabendo que o contato do eletrólito com a umidade do ar pode formar gás fluídrico (HF) altamente corrosivo e tóxico, o gerente precisa adotar um protocolo de contenção. Qual procedimento de armazenagem é o mais adequado nessa situação?", opcoes:["Armazenar as unidades avariadas junto a materiais combustíveis secos, como papelão e madeira.","Empilhar as baterias danificadas em grande altura para economizar área útil no galpão.","Segregar imediatamente as unidades avariadas, armazenando-as em tambores herméticos com material absorvente inerte (vermiculita).","Perfurar os invólucros remanescentes para esgotar o líquido residual diretamente no piso de concreto."], gabarito:2, conteudo:"Segurança no manuseio e reciclagem", solo:"Relacional", fase:"Qualitativa", verbo:"Relacionar / Determinar protocolo", justificativa:"Unidades avariadas devem ser segregadas e contidas em recipientes adequados com absorvente inerte." },
+  { tipo:'vf', modulo:'Segurança no manuseio e reciclagem', texto:"Células de íons de lítio possuem separadores poliméricos extremamente finos (da ordem de micrômetros) que mantêm o anodo e o catodo fisicamente isolados. Caso a célula seja submetida a impactos violentos, perfurações por pregos ou esmagamento mecânico em acidentes, essa membrana isolante é destruída. Baterias de íons de lítio apresentam alto risco de curto-circuito interno, superaquecimento e incêndio quando são perfuradas, esmagadas ou submetidas a abuso mecânico.", gabarito:0, conteudo:"Segurança no manuseio e reciclagem", solo:"Relacional", fase:"Qualitativa", verbo:"Explicar causa e efeito", justificativa:"Agressão mecânica destrói o separador e pode gerar curto-circuito e fuga térmica." },
+  { tipo:'aberta', modulo:'Segurança no manuseio e reciclagem', texto:"Durante o manuseio de módulos de baterias e a manipulação de eletrólitos líquidos contendo solventes fluorados e sais de lítio, os operadores devem utilizar equipamentos de proteção que evitem queimaduras químicas e absorção cutânea de substâncias tóxicas nas extremidades superiores. Qual Equipamento de Proteção Individual (EPI) específico é obrigatório para proteger as mãos dos operadores durante essas tarefas?", respostaEsperada:["luvas","luvas de proteção","luvas nitrílicas","luvas de borracha","luvas de isolamento"], conteudo:"Segurança no manuseio e reciclagem", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar / Nomear", justificativa:"O EPI específico para as mãos são as luvas de proteção." },
 
-  // ── 7. Estrutura e funcionamento de baterias de íons de lítio ──
-  { tipo:'mc', texto:"Qual componente de uma bateria de íons de lítio permite a passagem de íons entre os eletrodos?", opcoes:["Carcaça externa.","Eletrólito.","Isolante externo.","Terminal metálico.","Revestimento plástico."], gabarito:1, conteudo:"Estrutura e funcionamento de baterias de íons de lítio", solo:"Uniestrutural" },
-  { tipo:'mc', texto:"Qual é a função do separador em uma bateria de íons de lítio?", opcoes:["Permitir o contato direto entre os eletrodos.","Impedir o fluxo de íons.","Evitar o contato direto entre os eletrodos, permitindo a passagem de íons.","Produzir elétrons durante a descarga.","Armazenar toda a energia da bateria."], gabarito:2, conteudo:"Estrutura e funcionamento de baterias de íons de lítio", solo:"Relacional" },
-  { tipo:'mc', texto:"Durante o funcionamento de uma bateria de íons de lítio, os íons de lítio se deslocam pelo eletrólito, enquanto os elétrons percorrem o circuito externo. Essa organização permite:", opcoes:["A ocorrência de reações eletroquímicas e a produção de corrente elétrica.","A interrupção permanente da transferência de cargas.","A transformação dos elétrons em prótons.","A eliminação dos eletrodos durante a descarga.","O funcionamento sem qualquer reação química."], gabarito:0, conteudo:"Estrutura e funcionamento de baterias de íons de lítio", solo:"Relacional" },
-  { tipo:'vf', texto:"O separador de uma bateria de íons de lítio impede o contato direto entre os eletrodos, mas permite a movimentação dos íons pelo eletrólito.", gabarito:0, conteudo:"Estrutura e funcionamento de baterias de íons de lítio", solo:"Relacional" },
-  { tipo:'aberta', texto:"Qual componente da bateria permite a movimentação dos íons de lítio entre os eletrodos?", respostaEsperada:["eletrólito","eletrolito","eletrólito."], conteudo:"Estrutura e funcionamento de baterias de íons de lítio", solo:"Uniestrutural" },
+  // ── MÓDULO 7: ESTRUTURA E FUNCIONAMENTO ──
+  { tipo:'mc', modulo:'Estrutura e funcionamento de baterias de íons de lítio', texto:"Uma célula individual de íons de lítio é composta por quatro elementos principais: anodo (grafite), catodo (óxido de metal de transição), um separador microporoso e um meio condutor contendo sais de lítio solubilizados em carbonatos orgânicos. Sem esse meio condutor, os íons Li⁺ gerados na oxidação não conseguiriam migrar até o outro eletrodo. Qual componente da bateria cumpre a função de permitir a condução e passagem de íons de lítio entre o anodo e o catodo?", opcoes:["Carcaça metálica externa de proteção.","Eletrólito líquido ou em gel.","Isolante térmico de polímero externo.","Terminal elétrico positivo de alumínio."], gabarito:1, conteudo:"Estrutura e funcionamento de baterias de íons de lítio", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar", justificativa:"O eletrólito é o meio que permite a passagem dos íons de lítio." },
+  { tipo:'mc', modulo:'Estrutura e funcionamento de baterias de íons de lítio', texto:"Para garantir o funcionamento seguro de uma bateria recarregável, é fundamental que o anodo e o catodo nunca se toquem diretamente, o que causaria um curto-circuito maciço. Ao mesmo tempo, o sistema precisa permitir que os íons Li⁺ atravessem livremente o meio interno durante as etapas de carga e descarga. Qual componente interno desempenha simultaneamente essas duas funções operacionais?", opcoes:["A carcaça plástica que envolve a bateria.","O enrolamento metálico do terminal negativo.","O separador microporoso impregnado de eletrólito.","O fusível térmico do circuito de proteção externo."], gabarito:2, conteudo:"Estrutura e funcionamento de baterias de íons de lítio", solo:"Relacional", fase:"Qualitativa", verbo:"Relacionar funções complementares", justificativa:"O separador isola eletricamente os eletrodos e permite a passagem de íons." },
+  { tipo:'mc', modulo:'Estrutura e funcionamento de baterias de íons de lítio', texto:"Durante o funcionamento de um notebook alimentado por bateria de íons de lítio, ocorre uma divisão rigorosa no caminho percorrido pelas cargas elétricas. Enquanto os íons Li⁺ migram internamente através do eletrólito e atravessam as porosidades do separador, os elétrons liberados pela oxidação são forçados a circular por um condutor metálico externo. Essa separação espacial dos caminhos das cargas permite:", opcoes:["Alimentar o circuito elétrico do aparelho, realizando trabalho útil ao transferir energia.","Bloquear permanentemente a transferência de energia e interromper a corrente.","Converter os elétrons em prótons pesados no interior da carcaça.","Consumir e destruir os eletrodos metálicos logo nos primeiros minutos de uso."], gabarito:0, conteudo:"Estrutura e funcionamento de baterias de íons de lítio", solo:"Relacional", fase:"Qualitativa", verbo:"Integrar / Explicar funcionamento", justificativa:"A separação dos caminhos permite que a energia seja transferida de forma útil pelo circuito externo." },
+  { tipo:'vf', modulo:'Estrutura e funcionamento de baterias de íons de lítio', texto:"A engenharia de membranas sintéticas desenvolveu separadores poliméricos microporosos produzidos em polietileno ou polipropileno. Essas películas possuem poros minúsculos calibrados na escala nanométrica. O separador de uma bateria de íons de lítio tem a propriedade de impedir o contato elétrico direto entre anodo e catodo, ao mesmo tempo em que permite a livre migração dos íons de lítio dissolvidos no eletrólito.", gabarito:0, conteudo:"Estrutura e funcionamento de baterias de íons de lítio", solo:"Relacional", fase:"Qualitativa", verbo:"Compreender funções integradas", justificativa:"O separador cumpre as duas funções: isolamento eletrônico e permeabilidade iônica." },
+  { tipo:'aberta', modulo:'Estrutura e funcionamento de baterias de íons de lítio', texto:"Em uma célula eletroquímica recarregável, a condutividade iônica interna é garantida por uma solução líquida de sais de lítio (LiPF₆) dissolvidos em solventes orgânicos. Como é denominado o meio condutor de íons que preenche o espaço entre os eletrodos e o separador?", respostaEsperada:["eletrólito","eletrolito","solução eletrolítica"], conteudo:"Estrutura e funcionamento de baterias de íons de lítio", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar / Nomear", justificativa:"O meio condutor de íons chama-se eletrólito." },
 
-  // ── 8. Conceitos básicos de eletroquímica (fluxo de elétrons) ──
-  { tipo:'mc', texto:"Durante a descarga de uma bateria de íons de lítio, os elétrons percorrem o circuito externo:", opcoes:["Do cátodo para o ânodo.","Do ânodo para o cátodo.","Do eletrólito para a carcaça.","Sem apresentar direção definida.","Do separador para o eletrólito."], gabarito:1, conteudo:"Conceitos básicos de eletroquímica (fluxo de elétrons)", solo:"Uniestrutural" },
-  { tipo:'mc', texto:"Qual é a relação entre o fluxo de elétrons e o funcionamento de um aparelho conectado a uma bateria?", opcoes:["O fluxo de elétrons pelo circuito externo permite a transferência de energia elétrica ao aparelho.","Os elétrons permanecem dentro do eletrólito e não participam do circuito.","O aparelho funciona porque os elétrons são consumidos e desaparecem.","A corrente elétrica ocorre sem movimentação de cargas.","Os elétrons transformam-se em íons de lítio ao chegar ao aparelho."], gabarito:0, conteudo:"Conceitos básicos de eletroquímica (fluxo de elétrons)", solo:"Relacional" },
-  { tipo:'mc', texto:"Um estudante afirma que, durante a descarga, os elétrons passam pelo eletrólito da bateria para chegar ao outro eletrodo. Qual avaliação está correta?", opcoes:["A afirmação está correta, pois elétrons e íons percorrem sempre o mesmo caminho.","A afirmação está incorreta, pois os elétrons percorrem o circuito externo, enquanto os íons se movimentam pelo eletrólito.","A afirmação está correta, pois o eletrólito é um fio metálico.","A afirmação está incorreta, pois não existe movimentação de cargas durante a descarga.","A afirmação está correta, pois o separador conduz elétrons livremente."], gabarito:1, conteudo:"Conceitos básicos de eletroquímica (fluxo de elétrons)", solo:"Relacional" },
-  { tipo:'vf', texto:"Durante a descarga de uma bateria de íons de lítio, os elétrons percorrem o circuito externo, contribuindo para o funcionamento do dispositivo conectado.", gabarito:0, conteudo:"Conceitos básicos de eletroquímica (fluxo de elétrons)", solo:"Relacional" },
-  { tipo:'aberta', texto:"Qual partícula subatômica apresenta carga elétrica negativa e percorre o circuito externo durante a descarga?", respostaEsperada:["elétron","eletron","elétrons","eletrons"], conteudo:"Conceitos básicos de eletroquímica (fluxo de elétrons)", solo:"Uniestrutural" },
+  // ── MÓDULO 8: FLUXO DE ELÉTRONS ──
+  { tipo:'mc', modulo:'Conceitos básicos de eletroquímica (fluxo de elétrons)', texto:"Durante a etapa de descarga de uma bateria de íons de lítio que alimenta um veículo elétrico, o eletrodo de grafite (anodo) atua como polo negativo, sofrendo oxidação e liberando elétrons. Essas cargas negativas deslocam-se pelo circuito elétrico do motor em direção ao eletrodo de óxido de cobalto/níquel (catodo), que atua como polo positivo. Qual é o sentido do fluxo espontâneo de elétrons pelo circuito externo durante a descarga?", opcoes:["Do catodo (polo positivo) para o anodo (polo negativo).","Do anodo (polo negativo) para o catodo (polo positivo).","Do eletrólito interno diretamente para a carcaça de plástico.","Sem qualquer direção definida, oscilando aleatoriamente."], gabarito:1, conteudo:"Conceitos básicos de eletroquímica (fluxo de elétrons)", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar sentido", justificativa:"Na descarga, os elétrons fluem do anodo (negativo) para o catodo (positivo) pelo circuito externo." },
+  { tipo:'mc', modulo:'Conceitos básicos de eletroquímica (fluxo de elétrons)', texto:"Um smartphone funciona porque a bateria conectada a ele estabelece uma diferença de potencial elétrico (ddp) entre seus terminais. Quando o circuito é fechado ao ligar o aparelho, elétrons são empurrados através dos microprocessadores e da tela do dispositivo. Qual é a relação direta entre o fluxo de elétrons no circuito externo e o funcionamento do equipamento?", opcoes:["O movimento ordenado de elétrons pelo circuito externo transfere energia elétrica da bateria para alimentar os componentes do aparelho.","Os elétrons ficam retidos no eletrólito interno e não participam da geração de corrente elétrica.","O aparelho funciona porque os elétrons são consumidos quimicamente e desaparecem do circuito.","A corrente elétrica ocorre sem que haja qualquer movimentação real de cargas elétricas."], gabarito:0, conteudo:"Conceitos básicos de eletroquímica (fluxo de elétrons)", solo:"Relacional", fase:"Qualitativa", verbo:"Relacionar causa e efeito", justificativa:"O fluxo ordenado de elétrons é o que transfere energia da bateria para o aparelho." },
+  { tipo:'mc', modulo:'Conceitos básicos de eletroquímica (fluxo de elétrons)', texto:"Durante uma aula de Química, um estudante afirmou: \"A bateria funciona porque os elétrons saem do anodo, atravessam o eletrólito líquido por dentro da bateria e chegam ao catodo\". O professor corrigiu o aluno explicando que o eletrólito é um condutor iônico e isolante elétrico. Qual avaliação analisa corretamente o erro conceitual cometido pelo estudante?", opcoes:["A afirmação está correta, pois elétrons e íons percorrem exatamente o mesmo caminho interno.","A afirmação está incorreta, pois os elétrons percorrem exclusivamente o circuito elétrico externo, enquanto apenas os íons migram pelo eletrólito.","A afirmação está correta, pois o eletrólito líquido comporta-se exatamente como um fio de cobre.","A afirmação está incorreta, pois não existe nenhuma movimentação de cargas elétricas durante a descarga."], gabarito:1, conteudo:"Conceitos básicos de eletroquímica (fluxo de elétrons)", solo:"Relacional", fase:"Qualitativa", verbo:"Analisar / Contrastar caminhos de carga", justificativa:"Elétrons vão pelo circuito externo; íons migram pelo eletrólito. O estudante confundiu os dois caminhos." },
+  { tipo:'vf', modulo:'Conceitos básicos de eletroquímica (fluxo de elétrons)', texto:"Em um circuito elétrico fechado alimentado por uma pilha eletroquímica, a força eletromotriz impulsiona os elétrons livres através dos condutores metálicos do aparelho conectado. Durante a descarga de uma bateria de íons de lítio, os elétrons fluem ordenadamente pelo circuito externo, gerando a corrente elétrica que faz funcionar o dispositivo.", gabarito:0, conteudo:"Conceitos básicos de eletroquímica (fluxo de elétrons)", solo:"Relacional", fase:"Qualitativa", verbo:"Relacionar fluxo com corrente elétrica", justificativa:"O fluxo ordenado de elétrons no circuito externo é a corrente que alimenta o dispositivo." },
+  { tipo:'aberta', modulo:'Conceitos básicos de eletroquímica (fluxo de elétrons)', texto:"A corrente elétrica em circuitos metálicos é constituída pelo movimento ordenado de partículas subatômicas de massa desprezível e carga elétrica negativa. Essas partículas são liberadas pela oxidação no anodo e percorrem o fio condutor externo. Qual é o nome dessa partícula subatômica responsável pela corrente elétrica no circuito externo?", respostaEsperada:["elétron","eletron","elétrons","eletrons"], conteudo:"Conceitos básicos de eletroquímica (fluxo de elétrons)", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar / Nomear", justificativa:"A partícula responsável pela corrente no circuito externo é o elétron." },
 
-  // ── 9. Processos de reciclagem (desafios) ──
-  { tipo:'mc', texto:"Um dos principais desafios da reciclagem de baterias de íons de lítio é:", opcoes:["A ausência de materiais que possam ser recuperados.","A complexidade da composição química e física das baterias.","A inexistência de metais em seus componentes.","A facilidade de separação de todos os materiais.","A impossibilidade de realizar qualquer processo de reciclagem."], gabarito:1, conteudo:"Processos de reciclagem (desafios)", solo:"Uniestrutural" },
-  { tipo:'mc', texto:"Por que a composição química diferente entre os tipos de baterias pode dificultar a reciclagem?", opcoes:["Porque todas as baterias possuem exatamente os mesmos materiais.","Porque os processos de recuperação podem precisar ser adaptados conforme os materiais presentes.","Porque a composição química não interfere nos processos industriais.","Porque os materiais deixam de existir após a descarga.","Porque todas as baterias podem ser recicladas utilizando uma única etapa."], gabarito:1, conteudo:"Processos de reciclagem (desafios)", solo:"Relacional" },
-  { tipo:'mc', texto:"Uma empresa pretende melhorar a eficiência de sua unidade de reciclagem. Após analisar o processo, percebe que há grande perda de materiais durante a separação dos componentes. Qual estratégia seria mais adequada?", opcoes:["Eliminar o controle das etapas de separação.","Aperfeiçoar as tecnologias de separação e recuperação dos materiais.","Aumentar o descarte dos resíduos sem tratamento.","Misturar todos os materiais antes da recuperação.","Interromper a identificação dos componentes químicos."], gabarito:1, conteudo:"Processos de reciclagem (desafios)", solo:"Abstrato estendido" },
-  { tipo:'vf', texto:"O custo dos processos, a complexidade da separação dos componentes e a necessidade de tecnologias adequadas são desafios para a reciclagem de baterias de íons de lítio.", gabarito:0, conteudo:"Processos de reciclagem (desafios)", solo:"Multiestrutural" },
-  { tipo:'aberta', texto:"Como é chamado o processo de separação de metais de materiais sólidos por meio de soluções químicas?", respostaEsperada:["lixiviação","lixiviacao","lixiviação."], conteudo:"Processos de reciclagem (desafios)", solo:"Uniestrutural" },
+  // ── MÓDULO 9: DESAFIOS DA RECICLAGEM ──
+  { tipo:'mc', modulo:'Processos de reciclagem (desafios)', texto:"Apesar do grande interesse econômico na recuperação de metais valiosos, a reciclagem de baterias de íons de lítio em larga escala ainda enfrenta importantes gargalos industriais. As baterias recolhidas nos centros urbanos apresentam grande diversidade de formatos físicos, diferentes químicas de catodo (LFP, NMC, LCO, LMO) e ausência de padronização nos invólucros. Qual é um dos principais desafios tecnológicos para o processamento em massa de baterias exauridas?", opcoes:["A ausência total de metais valiosos ou reaproveitáveis em sua estrutura.","A alta heterogeneidade e complexidade da composição química e física dos diferentes modelos de baterias.","A extrema facilidade e baixo custo de separação manual de todos os componentes internos.","A impossibilidade física e química absoluta de realizar qualquer reação de recuperação de metais."], gabarito:1, conteudo:"Processos de reciclagem (desafios)", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar gargalo", justificativa:"A heterogeneidade de formatos e químicas é um dos principais desafios industriais." },
+  { tipo:'mc', modulo:'Processos de reciclagem (desafios)', texto:"Enquanto baterias do tipo LCO (Lítio-Cobalto) contêm elevado teor de cobalto valioso, baterias do tipo LFP (Lítio-Ferro-Fosfato) não possuem cobalto ou níquel em sua composição, apresentando menor valor comercial por quilograma. Essa variabilidade química exige que as plantas de reciclagem ajustem constantemente os reagentes ácidos e as etapas de extração solvente. Por que a diversidade de formulações químicas das baterias complica o processo industrial de reciclagem?", opcoes:["Porque todas as baterias do mercado possuem exatamente as mesmas concentrações de metais.","Porque as rotas de recuperação química precisam ser adaptadas ou segregadas em função dos metais específicos presentes no catodo.","Porque a variação de composição química não altera os parâmetros dos reatores industriais.","Porque os metais do catodo evaporam espontaneamente após o término da vida útil da bateria."], gabarito:1, conteudo:"Processos de reciclagem (desafios)", solo:"Relacional", fase:"Qualitativa", verbo:"Relacionar variabilidade com adaptação de processo", justificativa:"Químicas diferentes exigem rotas de recuperação diferentes." },
+  { tipo:'mc', modulo:'Processos de reciclagem (desafios)', texto:"Uma engenheira química assumiu a consultoria de uma usina de reciclagem que apresentava baixa rentabilidade. Ao auditar o processo, ela percebeu que a etapa de moagem mecânica estava descalibrada, gerando perda de 30% do cobalto e níquel retidos nas frações grossas de plástico e alumínio, que acabavam sendo descartadas. Visando aumentar a eficiência de recuperação de metais críticos e a sustentabilidade financeira da planta, qual estratégia tecnológica seria a mais adequada?", opcoes:["Eliminar completamente as etapas de controle de qualidade e triagem.","Aperfeiçoar e recalibrar as tecnologias de moagem, peneiramento e separação física da massa negra.","Aumentar o volume de rejeitos lançados em aterros sem qualquer tratamento prévio.","Misturar preventivamente todo o e-lixo orgânico antes da etapa de lixiviação ácida."], gabarito:1, conteudo:"Processos de reciclagem (desafios)", solo:"Abstrato estendido", fase:"Qualitativa", verbo:"Propor melhoria / Generalizar soluções", justificativa:"Melhorar a separação física aumenta a recuperação de metais e a viabilidade da planta." },
+  { tipo:'vf', modulo:'Processos de reciclagem (desafios)', texto:"A viabilidade econômica da reciclagem de baterias de íons de lítio depende da flutuação dos preços internacionais dos metais virgens no mercado de commodities. O alto custo das etapas operacionais, a complexidade de separação dos componentes e a necessidade de controle ambiental de efluentes são desafios reais para a consolidação da reciclagem de baterias.", gabarito:0, conteudo:"Processos de reciclagem (desafios)", solo:"Multiestrutural", fase:"Quantitativa", verbo:"Enumerar / Descrever fatores", justificativa:"A afirmação lista corretamente vários desafios reais da reciclagem." },
+  { tipo:'aberta', modulo:'Processos de reciclagem (desafios)', texto:"No refino hidrometalúrgico de resíduos de baterias, a massa negra resultante da desmontagem é tratada com soluções aquosas de ácidos minerais (H₂SO₄ ou HCl) e agentes redutores para dissolver seletivamente os metais e transferi-los para a fase líquida. Como é chamado na engenharia química esse processo de dissolução de metais de uma matriz sólida através do uso de reagentes líquidos?", respostaEsperada:["lixiviação","lixiviacao","lixiviação ácida","hidrometalurgia"], conteudo:"Processos de reciclagem (desafios)", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar / Nomear", justificativa:"O processo de dissolução química dos metais chama-se lixiviação." },
 
-  // ── DESAFIO (questões adaptadas de vestibulares) ──
-  { tipo:'mc', texto:"Os experimentos de Lavoisier contribuíram para compreender a combustão como uma transformação química. Atualmente, sabe-se que a combustão de um combustível orgânico envolve:", opcoes:["Uma reação de decomposição que libera energia e produz substâncias mais simples.","Um processo de redução do combustível, provocado pela ausência de oxigênio.","Um processo de oxidação do combustível pelo oxigênio, formando novas substâncias.","Uma transformação física que altera apenas o estado de agregação do combustível.","Um processo no qual a massa dos reagentes diminui devido à liberação de energia."], gabarito:2, conteudo:"Desafio — Combustão e oxirredução", solo:"Relacional" },
-  { tipo:'mc', texto:"Automóveis movidos a etanol apresentavam maior dificuldade de partida em dias frios, especialmente nos modelos antigos. Isso ocorre porque o etanol apresenta ligações de hidrogênio entre suas moléculas. Qual é a consequência dessas interações intermoleculares?", opcoes:["Aumentam a pressão de vapor do etanol, facilitando sua evaporação.","Reduzem a pressão de vapor do etanol, dificultando sua evaporação em baixas temperaturas.","Impedem que o etanol participe de reações de combustão.","Transformam o etanol em uma substância iônica em temperaturas baixas.","Fazem com que o etanol apresente comportamento semelhante ao dos metais."], gabarito:1, conteudo:"Desafio — Forças intermoleculares", solo:"Relacional" },
-  { tipo:'mc', texto:"Em um experimento, um pedaço de papel é embebido em uma mistura de álcool e água e, posteriormente, incendiado. O álcool entra em combustão, mas o papel permanece praticamente intacto. Qual é a explicação química para esse fenômeno?", opcoes:["A combustão do álcool é endotérmica e retira energia do papel.","A água transforma o papel em uma substância não inflamável por meio de uma reação química.","A água absorve parte significativa do calor liberado pela combustão do álcool, dificultando que o papel atinja sua temperatura de ignição.","O álcool não sofre combustão na presença de água.","A água impede completamente a ocorrência de reações exotérmicas."], gabarito:2, conteudo:"Desafio — Termoquímica", solo:"Relacional" },
-  { tipo:'mc', texto:"As baterias de íons de lítio armazenam energia por meio da movimentação e intercalação de íons entre estruturas de materiais como o grafite. Uma alternativa tecnológica é a utilização de íons sódio. Considerando baterias de mesma massa e volume, qual afirmação explica uma possível desvantagem energética das baterias de íons de sódio?", opcoes:["O íon sódio apresenta menor massa e maior raio iônico que o íon lítio.","O íon sódio apresenta maior massa e maior raio iônico que o íon lítio, o que pode limitar a quantidade de energia armazenada por unidade de massa e volume.","O íon sódio não apresenta carga elétrica, impossibilitando sua movimentação.","O íon lítio apresenta maior massa e maior raio iônico que o íon sódio.","Ambos os íons apresentam propriedades idênticas, pois possuem a mesma carga elétrica."], gabarito:1, conteudo:"Desafio — Baterias de íons de lítio e sódio", solo:"Relacional" },
-  { tipo:'mc', texto:"O cloreto de sódio é encontrado naturalmente na água do mar e também em depósitos subterrâneos conhecidos como sal-gema. Sobre esse composto, é correto afirmar:", opcoes:["Sua presença na água do mar ocorre porque apresenta ligações covalentes.","É insolúvel em água por apresentar estrutura cristalina.","É um composto iônico formado pela atração eletrostática entre íons de cargas opostas.","O sal extraído do oceano apresenta propriedades químicas diferentes do sal-gema.","Sua composição depende da origem geográfica de extração."], gabarito:2, conteudo:"Desafio — Ligações químicas", solo:"Uniestrutural" },
-  { tipo:'mc', texto:"Duas barras metálicas, uma de ferro e outra de aço inoxidável, são armazenadas durante um longo período em ambiente úmido e na presença de oxigênio. Considerando o comportamento desses materiais, qual alternativa representa melhor a tendência de suas massas?", opcoes:["A massa das duas barras permanece constante.","A massa do ferro diminui e a do aço inoxidável aumenta.","A massa das duas barras diminui devido à perda de elétrons.","A massa do ferro tende a aumentar devido à formação de produtos de corrosão, enquanto a do aço inoxidável tende a permanecer praticamente constante.","A massa do ferro permanece constante, enquanto a do aço inoxidável diminui."], gabarito:3, conteudo:"Desafio — Corrosão e oxirredução", solo:"Relacional" },
-  { tipo:'mc', texto:"Uma proposta tecnológica consiste em capturar dióxido de carbono da atmosfera e utilizá-lo na produção de metano, empregando hidrogênio obtido de fontes renováveis. Posteriormente, o metano pode ser utilizado como combustível. Considerando o ciclo do carbono, é correto afirmar:", opcoes:["A combustão do metano não libera dióxido de carbono.","O metano produzido não pode participar de reações de combustão.","O dióxido de carbono capturado é transformado permanentemente em uma substância que não retorna à atmosfera.","A utilização de catalisadores elimina completamente a emissão de gases durante a combustão.","A proposta envolve capturar CO₂ para produzir combustível, que pode liberar novamente CO₂ durante sua combustão."], gabarito:4, conteudo:"Desafio — Química ambiental e ciclo do carbono", solo:"Abstrato estendido" },
-  { tipo:'mc', texto:"Pesquisadores do Instituto de Pesquisas Energéticas e Nucleares (IPEN), associado à USP, investigaram a utilização direta do caldo de cana-de-açúcar em células a combustível para produzir energia elétrica. Uma das vantagens ambientais dessa proposta é:", opcoes:["Eliminar a necessidade de qualquer reação de oxidação.","Impedir a formação de energia elétrica durante o processo.","Evitar a produção de vinhaça, resíduo associado à fabricação de etanol a partir do caldo de cana.","Substituir completamente o oxigênio utilizado nas reações eletroquímicas.","Impedir a movimentação de elétrons entre os eletrodos."], gabarito:2, conteudo:"Desafio — Eletroquímica e sustentabilidade", solo:"Relacional" },
+  // ── MÓDULO DESAFIO (FUVEST adaptadas) ──
+  { tipo:'mc', modulo:'Desafio — Combustão e oxirredução', texto:"Os experimentos históricos conduzidos por Antoine Lavoisier no final do século XVIII foram fundamentais para derrubar a teoria do flogístico e compreender a combustão como uma transformação química combinatória com o oxigênio atmosférico. Em termos modernos, a queima de um combustível orgânico (como o etanol ou a gasolina em motores automotivos) é classificada como uma reação de oxirredução altamente exotérmica. Do ponto de vista eletroquímico e de transferência de elétrons, a combustão de um combustível orgânico envolve fundamentalmente:", opcoes:["Uma reação de decomposição endotérmica que absorve energia e gera produtos mais complexos.","Um processo de redução do combustível, provocado pela ausência total de oxigênio no meio.","Um processo de oxidação do combustível pelo oxigênio (agente oxidante), formando novas substâncias como CO₂ e H₂O.","Uma transformação puramente física que altera apenas o estado de agregação das moléculas do combustível.","Um processo no qual a massa total dos reagentes diminui e desaparece devido à conversão em luz."], gabarito:2, conteudo:"Desafio — Combustão e oxirredução", solo:"Relacional", fase:"Qualitativa", verbo:"Relacionar conceitos", justificativa:"Na combustão o combustível é oxidado pelo oxigênio, formando CO₂ e H₂O." },
+  { tipo:'mc', modulo:'Desafio — Forças intermoleculares', texto:"Automóveis movidos exclusivamente a etanol hidratado (C₂H₅OH) apresentavam frequentes dificuldades de partida a frio em dias de baixas temperaturas, exigindo o uso do antigo reservatório de gasolina (\"tanquinho\"). Esse comportamento ocorre porque as moléculas de etanol estabelecem fortes interações intermoleculares do tipo ligação de hidrogênio devido à presença do grupo hidroxila (–OH). Como essas forças intermoleculares afetam a volatilidade do combustível em baixas temperaturas?", opcoes:["Aumentam a pressão de vapor do etanol, fazendo com que ele evapore muito rapidamente no frio.","Reduzem a pressão de vapor do etanol, dificultando sua vaporização e a formação da mistura inflamável com o ar em temperaturas baixas.","Impedem completamente que o etanol reaja quimicamente com o oxigênio atmosférico sob qualquer temperatura.","Transformam o etanol em um composto iônico sólido instável sob temperaturas inferiores a 20 °C.","Fazem com que o etanol apresente condutividade elétrica idêntica à dos metais alcalinos."], gabarito:1, conteudo:"Desafio — Forças intermoleculares", solo:"Relacional", fase:"Qualitativa", verbo:"Relacionar causa e efeito", justificativa:"Ligações de hidrogênio reduzem a pressão de vapor e dificultam a vaporização a frio." },
+  { tipo:'mc', modulo:'Desafio — Termoquímica', texto:"Em uma demonstração clássica de Química, um pedaço de papel de filtro é embebido em uma mistura homogênea contendo 50 mL de etanol e 50 mL de água. Ao aproximar um fósforo aceso, observa-se uma chama intensa sobre o papel. O álcool queima completamente, porém, ao final do experimento, o papel permanece praticamente intacto e sem marcas de carbonização. Qual é a explicação físico-química para o papel não ter queimado?", opcoes:["A reação de combustão do etanol é um processo endotérmico que retira calor do papel de filtro.","A água reage quimicamente com a celulose do papel, transformando-a instantaneamente em uma substância incombustível.","A vaporização do excesso de água absorve grande quantidade do calor liberado pela combustão do álcool, impedindo que o papel atinja sua temperatura de ignição.","O etanol é incapaz de sofrer reação de oxidação quando está misturado com água.","A água atua como um catalisador que impede completamente a ocorrência de reações exotérmicas no sistema."], gabarito:2, conteudo:"Desafio — Termoquímica", solo:"Relacional", fase:"Qualitativa", verbo:"Explicar causas / Integrar termoquímica", justificativa:"A vaporização da água absorve calor e impede que o papel atinja a temperatura de ignição." },
+  { tipo:'mc', modulo:'Desafio — Baterias de íons de lítio e sódio', texto:"As baterias comerciais de íons de lítio armazenam energia através do mecanismo de intercalação reversível de cátions Li⁺ entre as camadas de grafite do anodo. Como alternativa de menor custo frente à escassez do lítio, cientistas vêm desenvolvendo baterias de íons de sódio (Na⁺), elemento abundante na água do mar. Sabendo que o lítio e o sódio pertencem ao mesmo grupo da Tabela Periódica (metais alcalinos), qual é uma desvantagem energética esperada para as baterias de sódio quando comparadas às de lítio de mesma massa e volume?", opcoes:["O íon sódio possui menor massa atômica e menor raio iônico que o íon lítio.","O íon sódio apresenta maior massa atômica e maior raio iônico que o íon lítio, o que limita a densidade de energia armazenada por unidade de massa e volume.","O íon sódio não apresenta carga elétrica positiva, o que impede totalmente sua migração pelo eletrólito.","O íon lítio é muito mais denso e possui maior raio iônico que o íon sódio.","Ambos os íons apresentam exatamente a mesma densidade energética e volumétrica, pois possuem a mesma carga (+1)."], gabarito:1, conteudo:"Desafio — Baterias de íons de lítio e sódio", solo:"Relacional", fase:"Qualitativa", verbo:"Comparar / Analisar propriedades", justificativa:"Na⁺ é mais pesado e maior que Li⁺, o que reduz a densidade energética gravimétrica e volumétrica." },
+  { tipo:'mc', modulo:'Desafio — Ligações químicas', texto:"O cloreto de sódio (NaCl) é um recurso mineral abundante dissolvido na água dos oceanos e acumulado em depósitos subterrâneos sólidos conhecidos como sal-gema. Quando purificado, o NaCl é utilizado tanto na alimentação humana quanto como matéria-prima para a indústria cloro-álcali. Sobre as características físico-químicas e a estrutura desse composto, é correto afirmar:", opcoes:["Sua solubilidade na água ocorre porque suas moléculas são unidas por ligações covalentes apolares.","É um composto insolúvel em água devido à sua estrutura cristalina rígida.","É um composto iônico formado pela forte atração eletrostática tridimensional entre cátions Na⁺ e ânions Cl⁻.","O sal marinho purificado apresenta propriedades químicas totalmente diferentes das do sal-gema purificado.","Sua fórmula e proporção estequiométrica dependem da localização geográfica do local de extração."], gabarito:2, conteudo:"Desafio — Ligações químicas", solo:"Uniestrutural", fase:"Quantitativa", verbo:"Identificar / Caracterizar", justificativa:"NaCl é um composto iônico formado pela atração entre Na⁺ e Cl⁻." },
+  { tipo:'mc', modulo:'Desafio — Corrosão e oxirredução', texto:"Duas barras metálicas de massas idênticas — uma constituída por ferro puro (Fe) e outra por aço inoxidável (liga de Fe, Cr e Ni) — são armazenadas durante anos em um galpão úmido e expostas ao oxigênio atmosférico. Ao final do período, observa-se que a barra de ferro está totalmente coberta por uma camada espessa e porosa de ferrugem (Fe₂O₃·nH₂O), enquanto a barra de aço inox permanece espelhada e inalterada. Considerando as reações de corrosão, qual alternativa descreve a tendência das massas das barras ao final do experimento?", opcoes:["A massa das duas barras permanece rigorosamente inalterada.","A massa da barra de ferro diminui e a da barra de aço inoxidável aumenta.","A massa das duas barras diminui devido à perda imediata de elétrons para o ar.","A massa da barra de ferro tende a aumentar devido à incorporação de oxigênio e água na estrutura do óxido, enquanto a do aço inox permanece praticamente constante.","A massa do ferro permanece constante e a do aço inox sofre redução drástica."], gabarito:3, conteudo:"Desafio — Corrosão e oxirredução", solo:"Relacional", fase:"Qualitativa", verbo:"Analisar / Prever variação de massa", justificativa:"A ferrugem incorpora O e H₂O, aumentando a massa do ferro; o aço inox é protegido pela camada passivadora." },
+  { tipo:'mc', modulo:'Desafio — Química ambiental e ciclo do carbono', texto:"A tecnologia apelidada de Power-to-Gas propõe capturar dióxido de carbono (CO₂) emitido por indústrias e combiná-lo com hidrogênio verde (H₂), obtido pela eletrólise da água com energia solar. Essa reação produz metano sintético (CH₄), que pode ser injetado nas redes de gás natural e queimado posteriormente em termelétricas. Considerando a dinâmica do Ciclo do Carbono e a sustentabilidade dessa proposta, é correto afirmar:", opcoes:["A combustão do metano sintético é um processo limpo que não libera nenhum dióxido de carbono na atmosfera.","O metano sintético produzido por essa rota é incombustível e não pode ser utilizado como fonte de energia.","O dióxido de carbono capturado é destruído e transformado em matéria que nunca mais retornará à atmosfera.","A tecnologia propõe um ciclo fechado de carbono, no qual o CO₂ liberado na combustão do metano equivale ao CO₂ previamente capturado da atmosfera."], gabarito:3, conteudo:"Desafio — Química ambiental e ciclo do carbono", solo:"Abstrato estendido", fase:"Qualitativa", verbo:"Generalizar / Analisar ciclo biogeoquímico", justificativa:"O CO₂ capturado e depois liberado na combustão forma um ciclo fechado de carbono." },
+  { tipo:'mc', modulo:'Desafio — Eletroquímica e sustentabilidade', texto:"Pesquisadores do Instituto de Pesquisas Energéticas e Nucleares (IPEN/USP) desenvolveram uma célula a combustível microbiológica alimentada diretamente com caldo de cana-de-açúcar para a geração direta de energia elétrica. Diferente das usinas de etanol tradicionais, que destilam o caldo e geram grandes volumes de vinhaça (um efluente líquido poluente de difícil descarte), a célula eletroquímica consome os açúcares diretamente na superfície de bioeletrodos. Uma grande vantagem ambiental dessa proposta eletroquímica em relação ao processo tradicional de fabricação de etanol é:", opcoes:["Eliminar a necessidade de qualquer reação de oxidação nas células.","Impedir a geração de corrente elétrica e voltagem durante o processo.","Evitar a geração de vinhaça, reduzindo o potencial de poluição dos recursos hídricos agrícolas.","Substituir o oxigênio por nitrogênio inerte nas reações eletrolíticas."], gabarito:2, conteudo:"Desafio — Eletroquímica e sustentabilidade", solo:"Relacional", fase:"Qualitativa", verbo:"Comparar / Avaliar vantagem ambiental", justificativa:"A conversão eletroquímica direta evita a geração de vinhaça, efluente poluente do processo tradicional." }
 ];
 
 const TODAS_QUESTOES = QUESTOES;
@@ -709,6 +847,18 @@ let estado = {
   // Controle de casas especiais (evita reativação involuntária no mesmo movimento)
   casaEspecialAplicada: false,
   movimentoBonusAtivo: false,
+  // Personalização do personagem
+  avatar: {
+    corPele: [240,200,160],      // tom de pele
+    corCorpo: [25,170,90],       // camiseta
+    corCalca: [30,40,120],       // calça
+    corOlhos: [100,210,255],
+    formatoCabeca: 'box',        // 'box' ou 'sphere'
+    estiloChapeu: 0,             // 0=sem, 1=boné, 2=chapéu clássico, 3=coroa
+    estiloCorpo: 0,              // 0=liso, 1=com faixa
+    estiloCalca: 0               // 0=calça longa, 1=bermuda
+  },
+  somAtivo: true
 };
 let timerQuiz = null, timerVitoria = null, timerToast = null, chaveHeader = '';
 
@@ -738,10 +888,49 @@ function normalizarTexto(str){
     .replace(/\s+/g, ' ');
 }
 
+function escolherIndiceQuestao(){
+  // Garante percurso pelos níveis SOLO ao longo da partida
+  if(estado.questoesUsadas.length >= TODAS_QUESTOES.length) estado.questoesUsadas = [];
+  const disponiveis = TODAS_QUESTOES.map((_,i)=>i).filter(i => !estado.questoesUsadas.includes(i));
+  if(disponiveis.length === 0) return 0;
+
+  // Contagem de níveis já usados nesta partida
+  const contagem = { 'Uniestrutural':0, 'Multiestrutural':0, 'Relacional':0, 'Abstrato estendido':0 };
+  estado.questoesUsadas.forEach(i => {
+    const s = (TODAS_QUESTOES[i].solo || '').trim();
+    if(contagem[s] !== undefined) contagem[s]++;
+  });
+
+  // Prioriza níveis menos representados (especialmente profundos após algumas questões)
+  const totalRespondidas = estado.historicoRespostas.length;
+  let candidatos = disponiveis;
+
+  if(totalRespondidas >= 3){
+    // Preferir Relacional / Abstrato se ainda estiverem pouco presentes
+    const profundos = disponiveis.filter(i => {
+      const s = TODAS_QUESTOES[i].solo || '';
+      return s === 'Relacional' || s === 'Abstrato estendido';
+    });
+    const nProf = contagem['Relacional'] + contagem['Abstrato estendido'];
+    if(profundos.length && nProf < Math.max(2, Math.floor(totalRespondidas * 0.35))){
+      candidatos = profundos;
+    }
+  }
+
+  // Dentro dos candidatos, prefere o nível com menor contagem
+  candidatos.sort((a,b) => {
+    const sa = TODAS_QUESTOES[a].solo || '';
+    const sb = TODAS_QUESTOES[b].solo || '';
+    return (contagem[sa]||0) - (contagem[sb]||0);
+  });
+
+  // Pega um dos 3 primeiros (com um pouco de aleatoriedade)
+  const top = candidatos.slice(0, Math.min(3, candidatos.length));
+  return top[Math.floor(Math.random() * top.length)];
+}
+
 function abrirQuiz() {
-  if(estado.questoesUsadas.length >= TODAS_QUESTOES.length) estado.questoesUsadas=[];
-  let disp = TODAS_QUESTOES.map((_,i)=>i).filter(i=>!estado.questoesUsadas.includes(i));
-  let idx  = disp[Math.floor(Math.random()*disp.length)];
+  let idx = escolherIndiceQuestao();
   estado.questoesUsadas.push(idx);
   estado.questaoAtual = idx;
   estado.respostaSelecionada = null;
@@ -915,24 +1104,30 @@ function confirmarResposta(){
     respostaEscolhida: textoEscolhido,
     respostaCorreta: textoCorreto,
     acertou: correto,
-    conteudo: q.conteudo || 'Eletroquímica / Baterias de lítio',
+    conteudo: q.conteudo || q.modulo || 'Eletroquímica / Baterias de lítio',
+    modulo: q.modulo || null,
     solo: q.solo || null,
+    fase: q.fase || null,
     timestamp: new Date().toISOString(),
-    justificativa: null
+    justificativa: q.justificativa || null
   });
 
-  // Feedback visual (sem justificativa longa — apenas se acertou/errou + resposta correta)
+  // Feedback visual + justificativa curta (acerto e erro)
   const fb = document.getElementById('feedbackBar');
   fb.style.display = 'flex';
+  const just = (q.justificativa || '').trim();
+  const justHtml = just ? `<div style="margin-top:6px;font-size:0.82rem;opacity:0.92;line-height:1.4;">${just}</div>` : '';
   if(correto){
     fb.className = 'success show';
+    tocarSom('acerto');
     document.getElementById('fbIcon').textContent = '🎉';
-    document.getElementById('fbText').innerHTML = `<strong>Correto!</strong> Você avançará ${estado.numeroSorteado} casa${estado.numeroSorteado>1?'s':''}.`;
+    document.getElementById('fbText').innerHTML = `<strong>Correto!</strong> Você avançará ${estado.numeroSorteado} casa${estado.numeroSorteado>1?'s':''}.${justHtml}`;
     estado.acertos++;
   } else {
     fb.className = 'error show';
+    tocarSom('erro');
     document.getElementById('fbIcon').textContent = '❌';
-    document.getElementById('fbText').innerHTML = `<strong>Errado!</strong> Resposta correta: <strong>${textoCorreto}</strong>. Você permanece na mesma casa.`;
+    document.getElementById('fbText').innerHTML = `<strong>Errado!</strong> Resposta correta: <strong>${textoCorreto}</strong>. Você permanece na mesma casa.${justHtml}`;
     estado.erros++;
   }
 
@@ -1134,6 +1329,7 @@ function atualizarHeader(){
   }
 }
 function mostrarVitoria(){
+  tocarSom('vitoria');
   document.getElementById('wAcertos').textContent=estado.acertos;
   document.getElementById('wErros').textContent=estado.erros;
   document.getElementById('wTurnos').textContent=estado.turnos;
@@ -1156,7 +1352,14 @@ function iniciarPartida(){
   estado.estudante = { nome, turma: turma || 'Não informada' };
   estado.inicioPartida = new Date();
   document.getElementById('registroOverlay').classList.remove('show');
-  showToast(`Bem-vindo(a), ${nome.split(' ')[0]}! Role o dado para começar.`);
+  // Mostra as regras antes de começar
+  document.getElementById('regrasOverlay').style.display = 'flex';
+}
+
+function fecharRegrasEComecar(){
+  document.getElementById('regrasOverlay').style.display = 'none';
+  const nome = (estado.estudante.nome || '').split(' ')[0];
+  showToast(`Bem-vindo(a), ${nome}! Role o dado para começar.`);
 }
 
 function resetGame(){
@@ -1164,6 +1367,8 @@ function resetGame(){
   document.getElementById('quizOverlay').classList.remove('show');
   document.getElementById('winOverlay').classList.remove('show');
   document.getElementById('resultadosOverlay').classList.remove('show');
+  const regrasOv = document.getElementById('regrasOverlay');
+  if(regrasOv) regrasOv.style.display = 'none';
   Object.assign(estado,{
     casaAtual:0,casaDestino:0,acertos:0,erros:0,turnos:0,
     girando:false,parando:false,tempoGiro:0,
@@ -1189,7 +1394,7 @@ function resetGame(){
 function iniciarGiro(){
   if(estado.girando||estado.parando||estado.casaAtual!==estado.casaDestino||estado.aguardandoResposta) return;
   if(estado.casaAtual>=TOTAL_CASAS) return;
-  estado.girando=true; estado.tempoGiro=60;
+  estado.girando=true; tocarSom('dado'); estado.tempoGiro=60;
   document.getElementById('btnRoll').disabled=true;
 }
 
@@ -1310,31 +1515,87 @@ const sketch = (p) => {
     camadaPersonagem.rotateY(estado.anguloYPersonagem);
     camadaPersonagem.scale(0.44);
 
+    const av = estado.avatar || {};
+    const cPele  = av.corPele  || [240,200,160];
+    const cCorpo = av.corCorpo || [25,170,90];
+    const cCalca = av.corCalca || [30,40,120];
+    const cOlhos = av.corOlhos || [100,210,255];
+    const estiloChapeu = av.estiloChapeu || 0;
+    const estiloCorpo  = av.estiloCorpo  || 0;
+    const estiloCalca  = av.estiloCalca  || 0;
+
+    // Pernas / calça
+    const altPerna = estiloCalca === 1 ? 28 : 38; // bermuda ou calça longa
     [-18,18].forEach(ox=>{
-      camadaPersonagem.push(); camadaPersonagem.translate(ox,62,0);
-      camadaPersonagem.ambientMaterial(20,20,100); camadaPersonagem.specularMaterial(50,50,160); camadaPersonagem.shininess(80);
-      camadaPersonagem.box(22,38,20); camadaPersonagem.pop();
+      camadaPersonagem.push(); camadaPersonagem.translate(ox, 62 + (38-altPerna)/2, 0);
+      camadaPersonagem.ambientMaterial(...cCalca); camadaPersonagem.specularMaterial(cCalca[0]+30,cCalca[1]+30,cCalca[2]+40); camadaPersonagem.shininess(80);
+      camadaPersonagem.box(22, altPerna, 20); camadaPersonagem.pop();
     });
+    // Corpo (camiseta)
     camadaPersonagem.push(); camadaPersonagem.translate(0,18,0);
-    camadaPersonagem.ambientMaterial(25,170,90); camadaPersonagem.specularMaterial(60,220,110); camadaPersonagem.shininess(130);
-    camadaPersonagem.box(68,44,38); camadaPersonagem.pop();
+    camadaPersonagem.ambientMaterial(...cCorpo); camadaPersonagem.specularMaterial(cCorpo[0]+40,cCorpo[1]+50,cCorpo[2]+20); camadaPersonagem.shininess(130);
+    camadaPersonagem.box(68,44,38);
+    // Faixa decorativa no corpo (estilo 1)
+    if(estiloCorpo === 1){
+      camadaPersonagem.push(); camadaPersonagem.translate(0, 6, 20);
+      camadaPersonagem.ambientMaterial(255,255,255); camadaPersonagem.box(50, 8, 4);
+      camadaPersonagem.pop();
+    }
+    camadaPersonagem.pop();
+    // Braços (cor da pele)
     [-44,44].forEach(ox=>{
       camadaPersonagem.push(); camadaPersonagem.translate(ox,18,0);
-      camadaPersonagem.ambientMaterial(20,20,100); camadaPersonagem.specularMaterial(50,50,160); camadaPersonagem.shininess(80);
+      camadaPersonagem.ambientMaterial(...cPele); camadaPersonagem.specularMaterial(Math.min(255,cPele[0]+30),Math.min(255,cPele[1]+30),Math.min(255,cPele[2]+20)); camadaPersonagem.shininess(100);
       camadaPersonagem.cylinder(9,40); camadaPersonagem.pop();
     });
+    // Pescoço (pele)
     camadaPersonagem.push(); camadaPersonagem.translate(0,-14,0);
-    camadaPersonagem.ambientMaterial(190,195,210); camadaPersonagem.cylinder(8,14); camadaPersonagem.pop();
+    camadaPersonagem.ambientMaterial(...cPele); camadaPersonagem.cylinder(8,14); camadaPersonagem.pop();
+    // Cabeça (pele)
     camadaPersonagem.push(); camadaPersonagem.translate(0,-32,0);
-    camadaPersonagem.ambientMaterial(255,135,0); camadaPersonagem.specularMaterial(255,175,50); camadaPersonagem.shininess(220);
-    camadaPersonagem.box(58,54,44); camadaPersonagem.pop();
+    camadaPersonagem.ambientMaterial(...cPele); camadaPersonagem.specularMaterial(Math.min(255,cPele[0]+40),Math.min(255,cPele[1]+40),Math.min(255,cPele[2]+20)); camadaPersonagem.shininess(220);
+    if(av.formatoCabeca === 'sphere') camadaPersonagem.sphere(32);
+    else camadaPersonagem.box(58,54,44);
+    camadaPersonagem.pop();
+    // Olhos
     [[-14,-32,25],[14,-32,25]].forEach(([x,y,z])=>{
       camadaPersonagem.push(); camadaPersonagem.translate(x,y,z);
-      camadaPersonagem.ambientMaterial(100,210,255); camadaPersonagem.specularMaterial(200,240,255); camadaPersonagem.shininess(320);
+      camadaPersonagem.ambientMaterial(...cOlhos); camadaPersonagem.specularMaterial(200,240,255); camadaPersonagem.shininess(320);
       camadaPersonagem.sphere(8); camadaPersonagem.pop();
       camadaPersonagem.push(); camadaPersonagem.translate(x,y,z+7);
       camadaPersonagem.ambientMaterial(8,8,24); camadaPersonagem.sphere(4); camadaPersonagem.pop();
     });
+    // Chapéus (3 estilos)
+    if(estiloChapeu === 1){
+      // Boné
+      camadaPersonagem.push(); camadaPersonagem.translate(0,-58,0);
+      camadaPersonagem.ambientMaterial(40,160,80); camadaPersonagem.specularMaterial(60,200,100); camadaPersonagem.shininess(120);
+      camadaPersonagem.cylinder(30, 12);
+      camadaPersonagem.translate(0, 2, 18);
+      camadaPersonagem.box(28, 4, 18); // aba
+      camadaPersonagem.pop();
+    } else if(estiloChapeu === 2){
+      // Chapéu clássico
+      camadaPersonagem.push(); camadaPersonagem.translate(0,-62,0);
+      camadaPersonagem.ambientMaterial(180,40,40); camadaPersonagem.specularMaterial(220,80,80); camadaPersonagem.shininess(100);
+      camadaPersonagem.cylinder(32, 8);
+      camadaPersonagem.translate(0,-10,0);
+      camadaPersonagem.cylinder(18, 18);
+      camadaPersonagem.pop();
+    } else if(estiloChapeu === 3){
+      // Coroa simples
+      camadaPersonagem.push(); camadaPersonagem.translate(0,-60,0);
+      camadaPersonagem.ambientMaterial(240,190,40); camadaPersonagem.specularMaterial(255,220,80); camadaPersonagem.shininess(200);
+      camadaPersonagem.cylinder(28, 10);
+      // pontas da coroa
+      [[-16,0],[-5,0],[5,0],[16,0]].forEach(([ox])=>{
+        camadaPersonagem.push(); camadaPersonagem.translate(ox, -10, 0);
+        camadaPersonagem.cone(5, 14);
+        camadaPersonagem.pop();
+      });
+      camadaPersonagem.pop();
+    }
+    // Antena + bolinha (mantém o visual de "herói")
     camadaPersonagem.push(); camadaPersonagem.translate(0,-68,0);
     camadaPersonagem.ambientMaterial(195,200,210); camadaPersonagem.cylinder(3,22); camadaPersonagem.pop();
     let pr=180+Math.sin(Date.now()*0.006)*75;
@@ -1342,6 +1603,25 @@ const sketch = (p) => {
     camadaPersonagem.ambientMaterial(pr,60,60); camadaPersonagem.specularMaterial(255,80,80); camadaPersonagem.shininess(320);
     camadaPersonagem.sphere(7); camadaPersonagem.pop();
     camadaPersonagem.pop();
+
+    // Preview 3D em tempo real na tela de personalização (leve: só copia o buffer já renderizado)
+    const avatarOv = document.getElementById('avatarOverlay');
+    if(avatarOv && avatarOv.style.display === 'flex'){
+      const prev = document.getElementById('avatarPreviewCanvas');
+      if(prev){
+        const ctx = prev.getContext('2d');
+        if(ctx){
+          ctx.clearRect(0, 0, 200, 240);
+          // Centraliza e escala o personagem no preview
+          const scale = 1.55;
+          const dw = 130 * scale;
+          const dh = 140 * scale;
+          const dx = (200 - dw) / 2;
+          const dy = (240 - dh) / 2 - 8;
+          ctx.drawImage(camadaPersonagem.canvas, dx, dy, dw, dh);
+        }
+      }
+    }
 
     let px,py;
     if(estado.casaAtual===0){ px=MARGEM-58; py=offsetY+(ROWS*tamCasa)/2-42; }
@@ -1469,8 +1749,8 @@ const sketch = (p) => {
     if((indoFrente || indoTras) && !estado.girando && !estado.parando){
       estado.frameContador++;
       if(estado.frameContador > 11){
-        if(indoFrente) estado.casaAtual++;
-        else           estado.casaAtual--;
+        if(indoFrente){ estado.casaAtual++; tocarSom('passo'); }
+        else { estado.casaAtual--; tocarSom('passo'); }
         estado.frameContador = 0;
         emitirParticula(posPersonagem());
         atualizarHeader();
@@ -1872,8 +2152,223 @@ function gerarRelatorioPDF(){
 
   const nomeArq = 'Relatorio_' + (nome || 'Estudante').replace(/\s+/g, '_').substring(0, 30) + '_' + new Date().toISOString().slice(0,10) + '.pdf';
   doc.save(nomeArq);
-  showToast('📄 Relatório PDF gerado com sucesso!');
+  salvarUltimoRelatorio();
+  showToast('📄 Relatório PDF gerado e salvo neste dispositivo!');
 }
+
+
+// ══════════════════════════════════════════════════════════
+//  PERSISTÊNCIA DO ÚLTIMO RELATÓRIO (localStorage)
+// ══════════════════════════════════════════════════════════
+
+function abrirAvatar(){
+  document.getElementById('avatarOverlay').style.display = 'flex';
+  atualizarBotoesAvatar();
+}
+function fecharAvatar(){
+  document.getElementById('avatarOverlay').style.display = 'none';
+}
+function setAvatarCor(parte, rgb, btn){
+  if(parte === 'corpo') estado.avatar.corCorpo = rgb;
+  else if(parte === 'pele') estado.avatar.corPele = rgb;
+  else if(parte === 'calca') estado.avatar.corCalca = rgb;
+  else if(parte === 'olhos') estado.avatar.corOlhos = rgb;
+  if(btn){
+    const mapa = { corpo:'coresCorpo', pele:'coresPele', calca:'coresCalca' };
+    const grupo = document.getElementById(mapa[parte]);
+    if(grupo){
+      grupo.querySelectorAll('button').forEach(b => b.style.border = '2px solid transparent');
+      btn.style.border = '2px solid #fff';
+    }
+  }
+}
+function setFormatoCabeca(formato){
+  estado.avatar.formatoCabeca = formato;
+  const btnBox = document.getElementById('btnCabecaBox');
+  const btnSph = document.getElementById('btnCabecaSphere');
+  if(btnBox && btnSph){
+    const ativo = 'rgba(240,192,64,0.35)'; const inativo = 'rgba(126,207,255,0.1)';
+    if(formato === 'box'){
+      btnBox.style.background = ativo; btnBox.style.borderColor = '#f0c040';
+      btnSph.style.background = inativo; btnSph.style.borderColor = 'rgba(126,207,255,0.35)';
+    } else {
+      btnSph.style.background = 'rgba(126,207,255,0.35)'; btnSph.style.borderColor = '#7ecfff';
+      btnBox.style.background = 'rgba(240,192,64,0.15)'; btnBox.style.borderColor = 'rgba(240,192,64,0.4)';
+    }
+  }
+}
+function setEstiloChapeu(estilo){
+  estado.avatar.estiloChapeu = estilo;
+  for(let i=0;i<=3;i++){
+    const btn = document.getElementById('btnChapeu'+i);
+    if(!btn) continue;
+    if(i === estilo){
+      btn.style.background = 'rgba(240,192,64,0.35)';
+      btn.style.borderColor = '#f0c040';
+      btn.style.color = '#f0c040';
+    } else {
+      btn.style.background = 'rgba(126,207,255,0.1)';
+      btn.style.borderColor = 'rgba(126,207,255,0.35)';
+      btn.style.color = '#7ecfff';
+    }
+  }
+}
+function setEstiloCorpo(estilo){
+  estado.avatar.estiloCorpo = estilo;
+  const b0 = document.getElementById('btnCorpo0');
+  const b1 = document.getElementById('btnCorpo1');
+  if(b0 && b1){
+    if(estilo === 0){
+      b0.style.background='rgba(240,192,64,0.35)'; b0.style.borderColor='#f0c040';
+      b1.style.background='rgba(126,207,255,0.1)'; b1.style.borderColor='rgba(126,207,255,0.35)';
+    } else {
+      b1.style.background='rgba(126,207,255,0.35)'; b1.style.borderColor='#7ecfff';
+      b0.style.background='rgba(240,192,64,0.15)'; b0.style.borderColor='rgba(240,192,64,0.4)';
+    }
+  }
+}
+function setEstiloCalca(estilo){
+  estado.avatar.estiloCalca = estilo;
+  const b0 = document.getElementById('btnCalca0');
+  const b1 = document.getElementById('btnCalca1');
+  if(b0 && b1){
+    if(estilo === 0){
+      b0.style.background='rgba(240,192,64,0.35)'; b0.style.borderColor='#f0c040';
+      b1.style.background='rgba(126,207,255,0.1)'; b1.style.borderColor='rgba(126,207,255,0.35)';
+    } else {
+      b1.style.background='rgba(126,207,255,0.35)'; b1.style.borderColor='#7ecfff';
+      b0.style.background='rgba(240,192,64,0.15)'; b0.style.borderColor='rgba(240,192,64,0.4)';
+    }
+  }
+}
+function atualizarBotoesAvatar(){
+  const av = estado.avatar || {};
+  const marcar = (grupoId, rgbArr) => {
+    const grupo = document.getElementById(grupoId);
+    if(!grupo || !rgbArr) return;
+    const chave = rgbArr.join(',');
+    grupo.querySelectorAll('button').forEach(b => {
+      b.style.border = (b.getAttribute('data-rgb') === chave) ? '2px solid #fff' : '2px solid transparent';
+    });
+  };
+  marcar('coresPele', av.corPele);
+  marcar('coresCorpo', av.corCorpo);
+  marcar('coresCalca', av.corCalca);
+  setFormatoCabeca(av.formatoCabeca || 'box');
+  setEstiloChapeu(av.estiloChapeu || 0);
+  setEstiloCorpo(av.estiloCorpo || 0);
+  setEstiloCalca(av.estiloCalca || 0);
+}
+function toggleSom(){
+  estado.somAtivo = !estado.somAtivo;
+  const btn = document.getElementById('btnMute');
+  if(btn) btn.textContent = estado.somAtivo ? '🔊' : '🔇';
+  showToast(estado.somAtivo ? 'Som ligado' : 'Som desligado');
+}
+
+// Sons simples via Web Audio API (sem arquivos externos)
+let audioCtx = null;
+function getAudio(){
+  if(!audioCtx){
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; }
+  }
+  return audioCtx;
+}
+function tocarSom(tipo){
+  if(!estado.somAtivo) return;
+  const ctx = getAudio();
+  if(!ctx) return;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.connect(g); g.connect(ctx.destination);
+  const agora = ctx.currentTime;
+  if(tipo === 'dado'){
+    o.type = 'triangle'; o.frequency.setValueAtTime(180, agora);
+    o.frequency.exponentialRampToValueAtTime(420, agora + 0.15);
+    g.gain.setValueAtTime(0.12, agora); g.gain.exponentialRampToValueAtTime(0.001, agora + 0.2);
+    o.start(agora); o.stop(agora + 0.2);
+  } else if(tipo === 'passo'){
+    o.type = 'sine'; o.frequency.value = 90;
+    g.gain.setValueAtTime(0.06, agora); g.gain.exponentialRampToValueAtTime(0.001, agora + 0.08);
+    o.start(agora); o.stop(agora + 0.08);
+  } else if(tipo === 'acerto'){
+    o.type = 'sine'; o.frequency.setValueAtTime(520, agora);
+    o.frequency.exponentialRampToValueAtTime(780, agora + 0.18);
+    g.gain.setValueAtTime(0.1, agora); g.gain.exponentialRampToValueAtTime(0.001, agora + 0.25);
+    o.start(agora); o.stop(agora + 0.25);
+  } else if(tipo === 'erro'){
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(220, agora);
+    o.frequency.exponentialRampToValueAtTime(110, agora + 0.2);
+    g.gain.setValueAtTime(0.08, agora); g.gain.exponentialRampToValueAtTime(0.001, agora + 0.22);
+    o.start(agora); o.stop(agora + 0.22);
+  } else if(tipo === 'vitoria'){
+    [523,659,784,1046].forEach((freq, i) => {
+      const o2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      o2.connect(g2); g2.connect(ctx.destination);
+      o2.type = 'sine'; o2.frequency.value = freq;
+      const t = agora + i * 0.12;
+      g2.gain.setValueAtTime(0.1, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o2.start(t); o2.stop(t + 0.3);
+    });
+  }
+}
+
+
+const STORAGE_KEY = 'tabuleiroBaterias_ultimoRelatorio';
+
+function salvarUltimoRelatorio(){
+  try {
+    const payload = {
+      estudante: estado.estudante,
+      historicoRespostas: estado.historicoRespostas,
+      acertos: estado.acertos,
+      erros: estado.erros,
+      turnos: estado.turnos,
+      casaAtual: estado.casaAtual,
+      inicioPartida: estado.inicioPartida ? estado.inicioPartida.toISOString() : null,
+      salvoEm: new Date().toISOString()
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch(e){ console.warn('Não foi possível salvar relatório local', e); }
+}
+
+function carregarUltimoRelatorio(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  } catch(e){ return null; }
+}
+
+function gerarPDFDoUltimoSalvo(){
+  const dados = carregarUltimoRelatorio();
+  if(!dados || !dados.historicoRespostas || !dados.historicoRespostas.length){
+    showToast('Nenhum relatório anterior encontrado neste dispositivo.');
+    return;
+  }
+  // Restaura temporariamente no estado para reutilizar a função de PDF
+  const backup = {
+    estudante: estado.estudante,
+    historicoRespostas: estado.historicoRespostas,
+    acertos: estado.acertos,
+    erros: estado.erros,
+    turnos: estado.turnos,
+    casaAtual: estado.casaAtual,
+    inicioPartida: estado.inicioPartida
+  };
+  estado.estudante = dados.estudante || { nome:'', turma:'' };
+  estado.historicoRespostas = dados.historicoRespostas;
+  estado.acertos = dados.acertos || 0;
+  estado.erros = dados.erros || 0;
+  estado.turnos = dados.turnos || 0;
+  estado.casaAtual = dados.casaAtual || 0;
+  estado.inicioPartida = dados.inicioPartida ? new Date(dados.inicioPartida) : null;
+  gerarRelatorioPDF();
+  // Restaura
+  Object.assign(estado, backup);
+}
+
 
 // ══════════════════════════════════════════════════════════
 //  INIT
