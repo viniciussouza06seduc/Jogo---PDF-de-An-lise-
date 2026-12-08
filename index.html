@@ -889,44 +889,11 @@ function normalizarTexto(str){
 }
 
 function escolherIndiceQuestao(){
-  // Garante percurso pelos níveis SOLO ao longo da partida
+  // Sorteio aleatório sem reposição: usa todas as questões antes de repetir
   if(estado.questoesUsadas.length >= TODAS_QUESTOES.length) estado.questoesUsadas = [];
   const disponiveis = TODAS_QUESTOES.map((_,i)=>i).filter(i => !estado.questoesUsadas.includes(i));
   if(disponiveis.length === 0) return 0;
-
-  // Contagem de níveis já usados nesta partida
-  const contagem = { 'Uniestrutural':0, 'Multiestrutural':0, 'Relacional':0, 'Abstrato estendido':0 };
-  estado.questoesUsadas.forEach(i => {
-    const s = (TODAS_QUESTOES[i].solo || '').trim();
-    if(contagem[s] !== undefined) contagem[s]++;
-  });
-
-  // Prioriza níveis menos representados (especialmente profundos após algumas questões)
-  const totalRespondidas = estado.historicoRespostas.length;
-  let candidatos = disponiveis;
-
-  if(totalRespondidas >= 3){
-    // Preferir Relacional / Abstrato se ainda estiverem pouco presentes
-    const profundos = disponiveis.filter(i => {
-      const s = TODAS_QUESTOES[i].solo || '';
-      return s === 'Relacional' || s === 'Abstrato estendido';
-    });
-    const nProf = contagem['Relacional'] + contagem['Abstrato estendido'];
-    if(profundos.length && nProf < Math.max(2, Math.floor(totalRespondidas * 0.35))){
-      candidatos = profundos;
-    }
-  }
-
-  // Dentro dos candidatos, prefere o nível com menor contagem
-  candidatos.sort((a,b) => {
-    const sa = TODAS_QUESTOES[a].solo || '';
-    const sb = TODAS_QUESTOES[b].solo || '';
-    return (contagem[sa]||0) - (contagem[sb]||0);
-  });
-
-  // Pega um dos 3 primeiros (com um pouco de aleatoriedade)
-  const top = candidatos.slice(0, Math.min(3, candidatos.length));
-  return top[Math.floor(Math.random() * top.length)];
+  return disponiveis[Math.floor(Math.random() * disponiveis.length)];
 }
 
 function abrirQuiz() {
